@@ -5,40 +5,40 @@
     "version": "",
     "edition": "",
     "category": "game",
-    "blurb": "Tactical shooter that still runs on modest integrated graphics.",
-    "status": "unchecked",
+    "blurb": "Riot's 30 FPS tier starts at an old dual-core and Intel HD 4000. The 60 FPS tier names a GeForce GT 730.",
+    "status": "checked",
     "source": {
-      "url": "",
-      "retrieved": ""
+      "url": "https://playvalorant.com/en-us/specs/",
+      "retrieved": "2026-12-12"
     },
     "aliases": [],
-    "note": "",
+    "note": "Windows 11 also requires TPM 2.0 and UEFI Secure Boot. The page lists 4 GB of RAM and 1 GB of VRAM, and no install size, so free storage is not compared. Intel HD 4000 uses the catalogue Intel HD rung. The Core i3-540, Core i3-4150, and GeForce GT 730 are not in the class ladder, so those processors use score 1 and the GT 730 is not given a score. A 144 FPS tier on the same page names a Core i5-9400F and a GTX 1050 Ti.",
     "tiers": [
       {
         "id": "minimum",
         "label": "Minimum",
-        "cpu": 30,
-        "cpuLabel": "Core i3-4150 class",
-        "gpu": 10,
-        "gpuLabel": "Intel HD 4000 class",
+        "cpu": 1,
+        "cpuLabel": "Core i3-540",
+        "gpu": 6,
+        "gpuLabel": "Intel HD 4000",
         "vram": 1,
         "ram": 4,
-        "storage": 30,
+        "storage": null,
         "os": 10,
-        "notes": ""
+        "notes": "30 FPS tier. Also lists an AMD Athlon 200GE and a Radeon R5 220."
       },
       {
         "id": "recommended",
         "label": "Recommended",
-        "cpu": 55,
-        "cpuLabel": "Core i5-1135G7 class",
-        "gpu": 36,
-        "gpuLabel": "GTX 1050 Ti class",
-        "vram": 2,
-        "ram": 8,
-        "storage": 30,
+        "cpu": 1,
+        "cpuLabel": "Core i3-4150",
+        "gpu": null,
+        "gpuLabel": "GeForce GT 730",
+        "vram": 1,
+        "ram": 4,
+        "storage": null,
         "os": 10,
-        "notes": ""
+        "notes": "60 FPS tier. Also lists a Ryzen 3 1200 and a Radeon R7 240. GT 730 has no class score."
       }
     ]
   },

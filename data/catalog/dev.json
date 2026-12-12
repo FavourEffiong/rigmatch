@@ -6,40 +6,40 @@
     "edition": "",
     "category": "dev",
     "blurb": "The editor is light. Docker, browsers, and language servers are what fill RAM.",
-    "status": "unchecked",
+    "status": "checked",
     "source": {
-      "url": "",
-      "retrieved": ""
+      "url": "https://code.visualstudio.com/docs/supporting/requirements",
+      "retrieved": "2026-12-12"
     },
     "aliases": [
       "vscode"
     ],
-    "note": "",
+    "note": "Microsoft recommends a 1.6 GHz processor and 1 GB of RAM, and says the disk footprint is under 500 MB. The page does not name a Windows version, so Windows is not compared. The download page separately says Windows 10 or 11, 64-bit.",
     "tiers": [
       {
         "id": "minimum",
         "label": "Minimum",
-        "cpu": 20,
-        "cpuLabel": "Any CPU from the last decade",
+        "cpu": 1,
+        "cpuLabel": "1.6 GHz or faster",
         "gpu": 0,
-        "gpuLabel": "No dedicated GPU",
+        "gpuLabel": "No graphics requirement",
         "vram": 0,
-        "ram": 4,
-        "storage": 1,
-        "os": 10,
-        "notes": ""
+        "ram": 1,
+        "storage": 0.5,
+        "os": null,
+        "notes": "The page publishes a recommendation, not a separate minimum."
       },
       {
         "id": "recommended",
         "label": "Recommended",
-        "cpu": 40,
-        "cpuLabel": "Recent quad-core",
+        "cpu": 1,
+        "cpuLabel": "1.6 GHz or faster",
         "gpu": 0,
-        "gpuLabel": "No dedicated GPU",
+        "gpuLabel": "No graphics requirement",
         "vram": 0,
-        "ram": 8,
-        "storage": 2,
-        "os": 10,
+        "ram": 1,
+        "storage": 0.5,
+        "os": null,
         "notes": ""
       }
     ]

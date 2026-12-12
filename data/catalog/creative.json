@@ -178,39 +178,39 @@
     "edition": "",
     "category": "creative",
     "blurb": "Recording a light game is easier than encoding a high-bitrate stream.",
-    "status": "unchecked",
+    "status": "checked",
     "source": {
-      "url": "",
-      "retrieved": ""
+      "url": "https://obsproject.com/kb/system-requirements",
+      "retrieved": "2026-12-12"
     },
     "aliases": [],
-    "note": "",
+    "note": "The OBS page is dated 2021-08-25. It requires Windows 10 or 11 and a DirectX 10.1 GPU, and it says CPU needs vary with the encoder, resolution, and scene. It does not publish RAM or an install size, so those rows are left out.",
     "tiers": [
       {
         "id": "minimum",
         "label": "Minimum",
-        "cpu": 30,
-        "cpuLabel": "Recent quad-core",
-        "gpu": 10,
-        "gpuLabel": "Any DirectX 10.1 GPU",
-        "vram": 1,
-        "ram": 8,
-        "storage": 1,
+        "cpu": 1,
+        "cpuLabel": "No specific processor",
+        "gpu": 1,
+        "gpuLabel": "DirectX 10.1 compatible GPU",
+        "vram": 0,
+        "ram": null,
+        "storage": null,
         "os": 10,
         "notes": ""
       },
       {
         "id": "recommended",
         "label": "Recommended",
-        "cpu": 55,
-        "cpuLabel": "6-core class",
-        "gpu": 40,
-        "gpuLabel": "GTX 1650 class",
-        "vram": 4,
-        "ram": 16,
-        "storage": 8,
+        "cpu": 1,
+        "cpuLabel": "No specific processor",
+        "gpu": 1,
+        "gpuLabel": "DirectX 10.1 compatible GPU",
+        "vram": 0,
+        "ram": null,
+        "storage": null,
         "os": 10,
-        "notes": ""
+        "notes": "The page does not publish a higher tier."
       }
     ]
   }
