@@ -1,0 +1,528 @@
+[
+  {
+    "id": "valorant",
+    "name": "Valorant",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Tactical shooter that still runs on modest integrated graphics.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 30,
+        "cpuLabel": "Core i3-4150 class",
+        "gpu": 10,
+        "gpuLabel": "Intel HD 4000 class",
+        "vram": 1,
+        "ram": 4,
+        "storage": 30,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 55,
+        "cpuLabel": "Core i5-1135G7 class",
+        "gpu": 36,
+        "gpuLabel": "GTX 1050 Ti class",
+        "vram": 2,
+        "ram": 8,
+        "storage": 30,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "league",
+    "name": "League of Legends",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Light to run. A modern laptop clears the recommended line.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [
+      "lol"
+    ],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 28,
+        "cpuLabel": "Core i3 class",
+        "gpu": 8,
+        "gpuLabel": "Intel UHD class",
+        "vram": 1,
+        "ram": 4,
+        "storage": 16,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 48,
+        "cpuLabel": "Core i5 class",
+        "gpu": 30,
+        "gpuLabel": "GTX 960 class",
+        "vram": 2,
+        "ram": 8,
+        "storage": 16,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "minecraft",
+    "name": "Minecraft",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Java edition. Heavy modpacks want more memory than the base game.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 24,
+        "cpuLabel": "Any recent dual-core",
+        "gpu": 8,
+        "gpuLabel": "Intel HD class",
+        "vram": 1,
+        "ram": 4,
+        "storage": 4,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 50,
+        "cpuLabel": "Core i5 class",
+        "gpu": 20,
+        "gpuLabel": "Iris Xe class",
+        "vram": 2,
+        "ram": 8,
+        "storage": 4,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "roblox",
+    "name": "Roblox",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Depends on the experience, but the client itself is light.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 24,
+        "cpuLabel": "Any recent dual-core",
+        "gpu": 10,
+        "gpuLabel": "Intel UHD class",
+        "vram": 1,
+        "ram": 4,
+        "storage": 1,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 40,
+        "cpuLabel": "Core i5-U class",
+        "gpu": 24,
+        "gpuLabel": "MX350 class",
+        "vram": 2,
+        "ram": 8,
+        "storage": 1,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "cs2",
+    "name": "Counter-Strike 2",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Source 2. Competitive frame rates want a discrete GPU.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 46,
+        "cpuLabel": "Core i5-7500 class",
+        "gpu": 32,
+        "gpuLabel": "GTX 1050 Ti class",
+        "vram": 2,
+        "ram": 8,
+        "storage": 85,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 68,
+        "cpuLabel": "Ryzen 5 3600 class",
+        "gpu": 55,
+        "gpuLabel": "RTX 2060 class",
+        "vram": 6,
+        "ram": 16,
+        "storage": 85,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "fortnite",
+    "name": "Fortnite",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Performance mode helps, but the published minimum expects a discrete GPU.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 40,
+        "cpuLabel": "Core i5-7300U class",
+        "gpu": 28,
+        "gpuLabel": "GTX 1050 class",
+        "vram": 2,
+        "ram": 8,
+        "storage": 30,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 64,
+        "cpuLabel": "Core i5-11400H class",
+        "gpu": 58,
+        "gpuLabel": "RTX 2060 class",
+        "vram": 6,
+        "ram": 16,
+        "storage": 30,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "gta5",
+    "name": "Grand Theft Auto V",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Older published specs. High settings still want a discrete GPU.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [
+      "gta"
+    ],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 34,
+        "cpuLabel": "Core i5-3470 class",
+        "gpu": 28,
+        "gpuLabel": "GTX 660 / 1050 class",
+        "vram": 2,
+        "ram": 8,
+        "storage": 72,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 52,
+        "cpuLabel": "Core i5-8400 class",
+        "gpu": 42,
+        "gpuLabel": "GTX 1060 class",
+        "vram": 4,
+        "ram": 8,
+        "storage": 72,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "rdr2",
+    "name": "Red Dead Redemption 2",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Heavy open world. Minimum already expects a GTX 1060-class card.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [
+      "rdr2"
+    ],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 50,
+        "cpuLabel": "Core i5-8400 class",
+        "gpu": 42,
+        "gpuLabel": "GTX 1060 6GB",
+        "vram": 6,
+        "ram": 8,
+        "storage": 150,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 72,
+        "cpuLabel": "Core i7-10700K class",
+        "gpu": 66,
+        "gpuLabel": "RTX 2060 Super class",
+        "vram": 8,
+        "ram": 12,
+        "storage": 150,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "elden-ring",
+    "name": "Elden Ring",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "FromSoftware action RPG with a firm GPU floor.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 52,
+        "cpuLabel": "Core i5-8400",
+        "gpu": 42,
+        "gpuLabel": "GTX 1060 3GB",
+        "vram": 3,
+        "ram": 12,
+        "storage": 60,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 64,
+        "cpuLabel": "Core i7-8700K",
+        "gpu": 52,
+        "gpuLabel": "GTX 1070 8GB",
+        "vram": 8,
+        "ram": 16,
+        "storage": 60,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "bg3",
+    "name": "Baldur's Gate 3",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Act 3 cities are harder on the CPU than the opening hours.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [
+      "bg3"
+    ],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 52,
+        "cpuLabel": "Core i5-8400 class",
+        "gpu": 42,
+        "gpuLabel": "GTX 1060 6GB",
+        "vram": 4,
+        "ram": 8,
+        "storage": 150,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 74,
+        "cpuLabel": "Core i5-12400 class",
+        "gpu": 68,
+        "gpuLabel": "RTX 3060 class",
+        "vram": 8,
+        "ram": 16,
+        "storage": 150,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "cyberpunk",
+    "name": "Cyberpunk 2077",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "Current published specs. Ray tracing sits above the recommended line.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [
+      "cp2077"
+    ],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 48,
+        "cpuLabel": "Core i7-6700",
+        "gpu": 42,
+        "gpuLabel": "GTX 1060 6GB",
+        "vram": 6,
+        "ram": 12,
+        "storage": 70,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 88,
+        "cpuLabel": "Core i7-12700",
+        "gpu": 64,
+        "gpuLabel": "RTX 2060 Super",
+        "vram": 8,
+        "ram": 16,
+        "storage": 70,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "hogwarts",
+    "name": "Hogwarts Legacy",
+    "version": "",
+    "edition": "",
+    "category": "game",
+    "blurb": "One of the heavier open-world games in this list.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 46,
+        "cpuLabel": "Core i5-6600",
+        "gpu": 52,
+        "gpuLabel": "GTX 1070",
+        "vram": 8,
+        "ram": 16,
+        "storage": 85,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 68,
+        "cpuLabel": "Ryzen 5 3600",
+        "gpu": 80,
+        "gpuLabel": "RTX 2080",
+        "vram": 8,
+        "ram": 16,
+        "storage": 85,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  }
+]

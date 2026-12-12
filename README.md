@@ -32,16 +32,17 @@ Open http://localhost:5173/. The page scans on load. **Scan again** repeats the 
 ## What the page does
 
 - Shows this PC: model, processor, graphics, RAM, free space per drive, and Windows.
-- Lists games, creative apps, and dev tools with a verdict: **Runs well**, **Playable**, **Needs disk space**, **Below minimum**, or **Needs a scan**.
+- Lists games, creative apps, audio tools, dev tools, engineering tools, and productivity apps with a verdict: **Runs well**, **Playable**, **Needs disk space**, **Below minimum**, or **Needs a scan**.
 - Opens a breakdown for processor, graphics, graphics memory, RAM, free storage, and Windows. Each row is marked against the minimum and the recommended example.
 - Search and category filters narrow the list.
+- **Enter this PC** takes a processor class, graphics class, memory, free space, and Windows version that you type. Those specs are marked entered by you.
 - **Check your own requirements** compares this PC with specs you type in, for software that is not in the list.
 
 Verdicts follow usual published requirements. Meeting those numbers means the hardware clears the published line. Some games still open below that line on low settings. Ray tracing sits above most recommended GPUs.
 
 ## How a verdict is decided
 
-Each title in `data/catalog.json` stores a class score plus a human label for the CPU and GPU, along with RAM, VRAM, install size, and Windows version.
+Each title under `data/catalog/` stores a version, a source URL and the date it was read, a status (`checked` or `unchecked`), and a tier list. The minimum and recommended tiers store a class score plus a human label for the CPU and GPU, along with RAM, VRAM, install size, and Windows version. A missing number means the publisher page did not state it, so that row is left out of the verdict.
 
 `shared/hardware.mjs` turns a scan into scores:
 
@@ -56,14 +57,15 @@ Each title in `data/catalog.json` stores a class score plus a human label for th
 - At or above recommended: meets recommended.
 - At or above minimum, under recommended: meets minimum.
 - Under minimum: below minimum.
-- Missing data (VRAM on an iGPU, RAM in the browser) is left as not reported and does not fail the verdict by itself.
+- Unknown memory, free storage, or Windows blocks **Runs well**. The row stays "not reported" and the verdict stays unfinished.
+- Unknown dedicated memory blocks a pass only for a discrete GPU. Integrated graphics leave that row unreported and can still pass.
 - If the only miss is free disk space, the status is **Needs disk space**.
 
 ## Project map
 
 ```
 api/scan.js            Vercel answer when a deep scan is requested on the hosted site
-data/catalog.json      Games and apps, with minimum and recommended specs
+data/catalog/          Games and apps, split by category, with cited tiers
 data/scores.json       CPU and GPU model names mapped to class scores
 server/scan.ps1        Windows hardware read (CPU, RAM, GPU, disks)
 server/scan.mjs        Runs the PowerShell script and parses JSON
@@ -79,38 +81,52 @@ vercel.json            Vercel build settings
 
 ## Add a game or app
 
-Add an object to `data/catalog.json`:
+Add an object to the category file under `data/catalog/` (`games.json`, `creative.json`, `audio.json`, `dev.json`, `engineering.json`, or `productivity.json`). Set `status` to `checked` only after opening the publisher page. Leave `cpu`, `ram`, or `storage` as `null` when that page does not give a number.
 
 ```json
 {
   "id": "example",
   "name": "Example Game",
+  "version": "1.0",
+  "edition": "",
   "category": "game",
   "blurb": "One sentence on what matters for this title.",
-  "minimum": {
-    "cpu": 52,
-    "cpuLabel": "Core i5-8400",
-    "gpu": 42,
-    "gpuLabel": "GTX 1060 6GB",
-    "vram": 6,
-    "ram": 12,
-    "storage": 70,
-    "os": 10
-  },
-  "recommended": {
-    "cpu": 74,
-    "cpuLabel": "Core i5-12400",
-    "gpu": 68,
-    "gpuLabel": "RTX 3060",
-    "vram": 8,
-    "ram": 16,
-    "storage": 70,
-    "os": 10
-  }
+  "status": "checked",
+  "source": { "url": "https://example.com/requirements", "retrieved": "2026-12-12" },
+  "aliases": ["example"],
+  "note": "",
+  "tiers": [
+    {
+      "id": "minimum",
+      "label": "Minimum",
+      "cpu": 52,
+      "cpuLabel": "Core i5-8400",
+      "gpu": 42,
+      "gpuLabel": "GTX 1060 6GB",
+      "vram": 6,
+      "ram": 12,
+      "storage": 70,
+      "os": 10,
+      "notes": ""
+    },
+    {
+      "id": "recommended",
+      "label": "Recommended",
+      "cpu": 74,
+      "cpuLabel": "Core i5-12400",
+      "gpu": 68,
+      "gpuLabel": "RTX 3060",
+      "vram": 8,
+      "ram": 16,
+      "storage": 70,
+      "os": 10,
+      "notes": ""
+    }
+  ]
 }
 ```
 
-`category` is `game`, `creative`, or `dev`. Set `gpu` and `vram` to `0` when the software does not need a GPU. The numeric scores must match the labels, using `data/scores.json` as the scale. A GTX 1060 label belongs with score `42`, because that is the score stored for `gtx 1060`.
+`category` is `game`, `creative`, `audio`, `dev`, `engineering`, or `productivity`. Set `gpu` and `vram` to `0` when the software does not need a GPU. The numeric scores must match the labels, using `data/scores.json` as the scale. A GTX 1060 label belongs with score `42`, because that is the score stored for `gtx 1060`. A publisher line like "any 64-bit CPU" uses score `1` with that sentence as the label. It is not a benchmark.
 
 To recognize a new chip, add `{ "match": "rtx 5070", "score": 90 }` to the right list in `data/scores.json`. Match strings are lowercase. Put the more specific name in the list too (`rtx 3060 ti` as well as `rtx 3060`).
 
@@ -125,7 +141,7 @@ The site is a static Vite build plus one small function.
 
 `vercel.json` already sets the framework, build command, and output directory. `api/scan.js` is the hosted stand-in for the local scanner. Do not point the hosted site at a person's PowerShell scanner. The scanner is local and only listens on localhost.
 
-After deploy, the public URL shows the browser estimate. Full results still require `npm run dev` on the Windows PC.
+After deploy, open the site and request `/api/scan`. The function answers HTTP 501 and does not read hardware. The page then offers the browser estimate and the **Type a PC** form. A full read still requires `npm run dev` on the Windows PC.
 
 ## Limits
 
@@ -135,5 +151,5 @@ After deploy, the public URL shows the browser estimate. Full results still requ
 - A missing processor or graphics adapter stays unfinished. It does not become "Runs well".
 - The local API answers only when the request `Host` is localhost or `127.0.0.1`.
 - Class scores are a rough ladder so a laptop can be compared with a published example like "GTX 1060". They are not 3DMark or PassMark numbers.
-- The catalog is curated. It is not a live feed from Steam or the publishers.
+- The catalog is curated. It is not a live feed from Steam or the publishers. Titles marked unchecked still use the original class scores and have no source URL. Checked titles name the page and the date it was read.
 - The local API does not accept commands from the browser. It only runs the fixed scan script.

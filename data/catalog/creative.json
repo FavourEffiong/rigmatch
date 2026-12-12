@@ -1,0 +1,217 @@
+[
+  {
+    "id": "blender",
+    "name": "Blender",
+    "version": "",
+    "edition": "",
+    "category": "creative",
+    "blurb": "Modeling is fine on mid-range hardware. Rendering wants cores and a GPU.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 40,
+        "cpuLabel": "Quad-core from the last several years",
+        "gpu": 28,
+        "gpuLabel": "GTX 1050 class",
+        "vram": 2,
+        "ram": 8,
+        "storage": 2,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 70,
+        "cpuLabel": "8-core desktop class",
+        "gpu": 60,
+        "gpuLabel": "GTX 1080 class",
+        "vram": 8,
+        "ram": 32,
+        "storage": 8,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "photoshop",
+    "name": "Adobe Photoshop",
+    "version": "",
+    "edition": "",
+    "category": "creative",
+    "blurb": "Current releases want 8 GB just to open comfortably.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 36,
+        "cpuLabel": "Recent dual-core",
+        "gpu": 12,
+        "gpuLabel": "DirectX 12 graphics",
+        "vram": 1,
+        "ram": 8,
+        "storage": 8,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 60,
+        "cpuLabel": "Core i5 desktop class",
+        "gpu": 28,
+        "gpuLabel": "Discrete GPU",
+        "vram": 4,
+        "ram": 16,
+        "storage": 16,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "premiere",
+    "name": "Adobe Premiere Pro",
+    "version": "",
+    "edition": "",
+    "category": "creative",
+    "blurb": "1080p edits on the minimum. 4K timelines want the recommended memory.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 48,
+        "cpuLabel": "6-core class",
+        "gpu": 36,
+        "gpuLabel": "GTX 1050 Ti class",
+        "vram": 4,
+        "ram": 16,
+        "storage": 8,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 74,
+        "cpuLabel": "Core i5-12400 class",
+        "gpu": 60,
+        "gpuLabel": "GTX 1080 class",
+        "vram": 8,
+        "ram": 32,
+        "storage": 16,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "resolve",
+    "name": "DaVinci Resolve",
+    "version": "",
+    "edition": "",
+    "category": "creative",
+    "blurb": "Color and Fusion pages are much heavier than the cut page.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 48,
+        "cpuLabel": "Quad-core",
+        "gpu": 40,
+        "gpuLabel": "GTX 1650 class",
+        "vram": 4,
+        "ram": 16,
+        "storage": 8,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 74,
+        "cpuLabel": "8-core class",
+        "gpu": 68,
+        "gpuLabel": "RTX 3060 class",
+        "vram": 8,
+        "ram": 32,
+        "storage": 16,
+        "os": 11,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "obs",
+    "name": "OBS Studio",
+    "version": "",
+    "edition": "",
+    "category": "creative",
+    "blurb": "Recording a light game is easier than encoding a high-bitrate stream.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 30,
+        "cpuLabel": "Recent quad-core",
+        "gpu": 10,
+        "gpuLabel": "Any DirectX 10.1 GPU",
+        "vram": 1,
+        "ram": 8,
+        "storage": 1,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 55,
+        "cpuLabel": "6-core class",
+        "gpu": 40,
+        "gpuLabel": "GTX 1650 class",
+        "vram": 4,
+        "ram": 16,
+        "storage": 8,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  }
+]

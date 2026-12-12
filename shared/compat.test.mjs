@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { lookup, lookupCpu, interpretLocal, interpretBrowser } from './hardware.mjs';
 import { evaluate } from './compat.mjs';
 import { isLocalHostHeader } from '../server/host.mjs';
+import catalog from '../data/catalog/index.mjs';
 
 const scores = JSON.parse(readFileSync(new URL('../data/scores.json', import.meta.url), 'utf8'));
-const catalog = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf8'));
 const title = (id) => catalog.find((item) => item.id === id);
 
 assert.equal(lookup('Intel(R) Core(TM) i5-12400 CPU @ 2.50GHz', scores.cpus).score, 74);
@@ -32,7 +32,26 @@ const profile = interpretLocal(
 assert.equal(profile.cpu.score, 64);
 assert.equal(profile.gpu.score, 20);
 assert.equal(profile.ramGb, 16);
-assert.equal(evaluate(profile, title('valorant')).status, 'playable');
+const valorant = evaluate(profile, title('valorant'));
+assert.equal(valorant.status, 'playable');
+assert.match(valorant.summary, /graphics sits under the recommended level/i);
+assert.match(valorant.tally, /Passed: processor \(recommended\)/);
+assert.match(valorant.tally, /graphics \(minimum\)/);
+assert.equal(valorant.upgrade, 'This scan cannot tell whether an upgrade will fit.');
+const laptop = { ...profile, chassis: 'laptop' };
+assert.match(evaluate(laptop, title('valorant')).upgrade, /cannot take a desktop graphics card/);
+assert.equal(evaluate({ ...laptop, ramGb: 4 }, title('valorant')).upgrade, 'This scan cannot tell whether an upgrade will fit.');
+assert.match(evaluate({ ...laptop, ramGb: 4, memorySlots: { total: 2, used: 1 } }, title('valorant')).upgrade, /1 empty memory slot/);
+assert.match(evaluate(laptop, title('cyberpunk')).summary, /below the published minimum on graphics/i);
+assert.ok(evaluate(laptop, title('cyberpunk')).groups.failed.includes('Graphics'));
+assert.match(evaluate(laptop, title('cyberpunk')).tally, /Not reported: graphics memory/);
+assert.match(evaluate({ ...profile, chassis: 'desktop' }, title('cyberpunk')).upgrade, /power supply/);
+assert.equal(evaluate(laptop, title('vscode')).upgrade, '');
+assert.match(evaluate({ ...laptop, cpu: { ...profile.cpu, score: 40 } }, {
+  name: 'CPU only',
+  minimum: { cpu: 30, cpuLabel: 'a', gpu: 0, gpuLabel: 'none', vram: 0, ram: 4, storage: 1, os: 10 },
+  recommended: { cpu: 80, cpuLabel: 'b', gpu: 0, gpuLabel: 'none', vram: 0, ram: 4, storage: 1, os: 10 },
+}).upgrade, /processor socket/);
 assert.equal(evaluate(profile, title('cyberpunk')).status, 'short');
 assert.equal(evaluate(profile, title('vscode')).status, 'great');
 assert.equal(evaluate(null, title('vscode')).status, 'unknown');
@@ -126,11 +145,41 @@ assert.equal(browserGpu.gpu.kind, 'discrete');
 assert.equal(browserGpu.gpu.score, 82);
 assert.notEqual(evaluate(browserGpu, title('cyberpunk')).status, 'great');
 assert.notEqual(evaluate(browserGpu, title('cyberpunk')).status, 'playable');
+const browserBare = interpretBrowser({ cores: 8, gpu: '', os: 'Windows 10', ramHint: 8 }, scores);
+const bareCode = evaluate(browserBare, title('vscode'));
+assert.equal(bareCode.status, 'unknown');
+assert.match(bareCode.summary, /memory/);
+assert.equal(evaluate(browserBare, title('fl-studio')).status, 'unknown');
+const typed = {
+  ...browserBare,
+  source: 'manual',
+  cpu: { ...browserBare.cpu, name: 'Core i5-12400', score: 74, confidence: 'known' },
+  gpu: { ...browserBare.gpu, name: 'RTX 3060', score: 68, vramGb: 12, kind: 'discrete', confidence: 'known' },
+  ramGb: 16,
+  freeGb: 200,
+  os: { name: 'Windows 11', version: '', arch: '64-bit' },
+};
+assert.equal(evaluate(typed, title('vscode')).status, 'great');
 
 assert.equal(isLocalHostHeader('127.0.0.1:8787'), true);
 assert.equal(isLocalHostHeader('localhost:5173'), true);
 assert.equal(isLocalHostHeader('[::1]:8787'), true);
 assert.equal(isLocalHostHeader('evil.example'), false);
 assert.equal(isLocalHostHeader(''), false);
+
+assert.equal(catalog.filter((item) => item.status === 'unchecked').length, 20);
+assert.equal(title('fl-studio').category, 'audio');
+assert.equal(title('valorant').tiers.find((tier) => tier.id === 'minimum').cpu, 30);
+assert.ok(catalog.filter((item) => item.status === 'checked').every((item) => item.source.url.startsWith('https://') && item.source.retrieved));
+assert.equal(evaluate(profile, title('libreoffice')).status, 'great');
+assert.equal(evaluate(profile, title('kicad')).status, 'great');
+assert.equal(evaluate(profile, title('audacity')).status, 'great');
+assert.equal(evaluate(profile, title('audacity')).rows.some((row) => row.key === 'ram'), false);
+assert.equal(evaluate(profile, title('libreoffice')).rows.find((row) => row.key === 'ram').minimumLabel, '256 MB');
+assert.equal(evaluate(profile, {
+  name: 'Custom software',
+  minimum: { cpu: 52, cpuLabel: 'Core i5-8400', gpu: 42, gpuLabel: 'GTX 1060', vram: 4, ram: 16, storage: 50, os: 10 },
+  recommended: { cpu: 52, cpuLabel: 'Same as minimum', gpu: 42, gpuLabel: 'Same as minimum', vram: 4, ram: 16, storage: 50, os: 10 },
+}).status, 'short');
 
 console.log('compat tests passed');

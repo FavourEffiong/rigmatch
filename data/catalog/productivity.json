@@ -1,0 +1,45 @@
+[
+  {
+    "id": "libreoffice",
+    "name": "LibreOffice",
+    "version": "",
+    "edition": "",
+    "category": "productivity",
+    "blurb": "Office suite. The Windows page asks for a Pentium-compatible PC and a small amount of memory.",
+    "status": "checked",
+    "source": {
+      "url": "https://www.libreoffice.org/system-requirements/",
+      "retrieved": "2026-12-12"
+    },
+    "aliases": [],
+    "note": "Java is required for Base, not for most of the suite. The 1280×800 display line is not compared.",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 1,
+        "cpuLabel": "Pentium-compatible PC",
+        "gpu": 0,
+        "gpuLabel": "No graphics requirement",
+        "vram": 0,
+        "ram": 0.25,
+        "storage": 1.5,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 1,
+        "cpuLabel": "Pentium-compatible PC",
+        "gpu": 0,
+        "gpuLabel": "No graphics requirement",
+        "vram": 0,
+        "ram": 0.5,
+        "storage": 1.5,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  }
+]

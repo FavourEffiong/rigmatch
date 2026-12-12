@@ -1,0 +1,45 @@
+[
+  {
+    "id": "kicad",
+    "name": "KiCad",
+    "version": "",
+    "edition": "",
+    "category": "engineering",
+    "blurb": "Circuit board design. The requirements page asks for a 64-bit CPU, OpenGL 2.1, and a small install.",
+    "status": "checked",
+    "source": {
+      "url": "https://www.kicad.org/help/system-requirements/",
+      "retrieved": "2026-12-12"
+    },
+    "aliases": [],
+    "note": "Recommended memory on the page is more than 2 GB. Intel HD 2000 is the oldest Intel chip listed as working; that uses the catalogue Intel HD class, not a separate benchmark. The Windows table lists Windows 10 through 14 Oct 2025 and Windows 11 with no end date.",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 1,
+        "cpuLabel": "64-bit processor",
+        "gpu": 8,
+        "gpuLabel": "Intel HD 2000 / OpenGL 2.1",
+        "vram": 0,
+        "ram": 1,
+        "storage": 10,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 1,
+        "cpuLabel": "64-bit processor",
+        "gpu": 8,
+        "gpuLabel": "Intel HD 2000 / OpenGL 2.1",
+        "vram": 0,
+        "ram": 2,
+        "storage": 10,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  }
+]

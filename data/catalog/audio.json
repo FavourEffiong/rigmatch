@@ -1,0 +1,88 @@
+[
+  {
+    "id": "fl-studio",
+    "name": "FL Studio",
+    "version": "",
+    "edition": "",
+    "category": "audio",
+    "blurb": "Audio CPU load grows with plugins. A GPU is not part of the requirement.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 30,
+        "cpuLabel": "Recent dual-core",
+        "gpu": 0,
+        "gpuLabel": "No dedicated GPU",
+        "vram": 0,
+        "ram": 8,
+        "storage": 4,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 60,
+        "cpuLabel": "Quad-core desktop class",
+        "gpu": 0,
+        "gpuLabel": "No dedicated GPU",
+        "vram": 0,
+        "ram": 16,
+        "storage": 8,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "audacity",
+    "name": "Audacity",
+    "version": "4.0.2",
+    "edition": "",
+    "category": "audio",
+    "blurb": "Tested on Windows 10 and 11. The download page names no processor, graphics, memory, or install size.",
+    "status": "checked",
+    "source": {
+      "url": "https://www.audacityteam.org/download/windows/",
+      "retrieved": "2026-12-12"
+    },
+    "aliases": [],
+    "note": "It asks for a fast local drive. Network disks and USB sticks are called out as unreliable. No size is given, so free space is not compared.",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 1,
+        "cpuLabel": "No specific processor",
+        "gpu": 0,
+        "gpuLabel": "No graphics requirement",
+        "vram": 0,
+        "ram": null,
+        "storage": null,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 1,
+        "cpuLabel": "No specific processor",
+        "gpu": 0,
+        "gpuLabel": "No graphics requirement",
+        "vram": 0,
+        "ram": null,
+        "storage": null,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  }
+]

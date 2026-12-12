@@ -1,0 +1,90 @@
+[
+  {
+    "id": "vscode",
+    "name": "Visual Studio Code",
+    "version": "",
+    "edition": "",
+    "category": "dev",
+    "blurb": "The editor is light. Docker, browsers, and language servers are what fill RAM.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [
+      "vscode"
+    ],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 20,
+        "cpuLabel": "Any CPU from the last decade",
+        "gpu": 0,
+        "gpuLabel": "No dedicated GPU",
+        "vram": 0,
+        "ram": 4,
+        "storage": 1,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 40,
+        "cpuLabel": "Recent quad-core",
+        "gpu": 0,
+        "gpuLabel": "No dedicated GPU",
+        "vram": 0,
+        "ram": 8,
+        "storage": 2,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "unreal",
+    "name": "Unreal Engine 5",
+    "version": "",
+    "edition": "",
+    "category": "dev",
+    "blurb": "The editor. Shipping a small game is lighter than working in a Nanite scene.",
+    "status": "unchecked",
+    "source": {
+      "url": "",
+      "retrieved": ""
+    },
+    "aliases": [],
+    "note": "",
+    "tiers": [
+      {
+        "id": "minimum",
+        "label": "Minimum",
+        "cpu": 60,
+        "cpuLabel": "6-core desktop class",
+        "gpu": 60,
+        "gpuLabel": "GTX 1080 class",
+        "vram": 8,
+        "ram": 16,
+        "storage": 200,
+        "os": 10,
+        "notes": ""
+      },
+      {
+        "id": "recommended",
+        "label": "Recommended",
+        "cpu": 80,
+        "cpuLabel": "8-core recent desktop",
+        "gpu": 80,
+        "gpuLabel": "RTX 2080 class",
+        "vram": 8,
+        "ram": 32,
+        "storage": 200,
+        "os": 10,
+        "notes": ""
+      }
+    ]
+  }
+]
