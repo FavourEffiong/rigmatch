@@ -109,7 +109,7 @@ h1 { margin: 0; font-size: clamp(40px, 6vw, 68px); line-height: 0.95; }
 }
 
 .source-local { color: var(--good); }
-.source-browser { color: var(--ok); }
+.source-browser, .source-partial { color: var(--ok); }
 
 .model { color: var(--muted); margin: 8px 0 0; }
 

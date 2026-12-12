@@ -61,6 +61,49 @@ Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object {
   }
 }
 
+$chassisTypes = @()
+$enclosure = Get-CimInstance Win32_SystemEnclosure | Select-Object -First 1
+if ($enclosure -and $enclosure.ChassisTypes) {
+  foreach ($kind in @($enclosure.ChassisTypes)) {
+    $chassisTypes += [int]$kind
+  }
+}
+
+$memoryModules = @()
+Get-CimInstance Win32_PhysicalMemory | ForEach-Object {
+  $memType = 0
+  if ($_.SMBIOSMemoryType) { $memType = [int]$_.SMBIOSMemoryType }
+  elseif ($_.MemoryType) { $memType = [int]$_.MemoryType }
+  $memoryModules += [PSCustomObject]@{
+    Bank = [string]$_.BankLabel
+    Manufacturer = ([string]$_.Manufacturer).Trim()
+    PartNumber = ([string]$_.PartNumber).Trim()
+    SpeedMhz = [int]$_.Speed
+    SmbiosType = $memType
+    CapacityBytes = [int64]$_.Capacity
+  }
+}
+
+$disks = @()
+Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
+  $disks += [PSCustomObject]@{
+    Model = [string]$_.FriendlyName
+    MediaType = [string]$_.MediaType
+    BusType = [string]$_.BusType
+    SizeBytes = [int64]$_.Size
+  }
+}
+if ($disks.Count -eq 0) {
+  Get-CimInstance Win32_DiskDrive | ForEach-Object {
+    $disks += [PSCustomObject]@{
+      Model = [string]$_.Model
+      MediaType = [string]$_.MediaType
+      BusType = [string]$_.InterfaceType
+      SizeBytes = [int64]$_.Size
+    }
+  }
+}
+
 $cpuName = ''
 $cores = 0
 $threads = 0
@@ -106,6 +149,9 @@ $result = [PSCustomObject]@{
   RegistryGpus = @($registry)
   Nvidia = @($nvidia)
   Drives = @($drives)
+  ChassisTypes = @($chassisTypes)
+  MemoryModules = @($memoryModules)
+  Disks = @($disks)
 }
 
 $result | ConvertTo-Json -Depth 6 -Compress

@@ -6,8 +6,8 @@ const scriptPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'scan
 
 function asList(value) {
   if (Array.isArray(value)) return value;
-  if (value && typeof value === 'object') return [value];
-  return [];
+  if (value == null || value === '') return [];
+  return [value];
 }
 
 export function scanWindows() {
@@ -28,6 +28,9 @@ export function scanWindows() {
           raw.RegistryGpus = asList(raw.RegistryGpus);
           raw.Nvidia = asList(raw.Nvidia);
           raw.Drives = asList(raw.Drives);
+          raw.ChassisTypes = asList(raw.ChassisTypes);
+          raw.MemoryModules = asList(raw.MemoryModules);
+          raw.Disks = asList(raw.Disks);
           resolve(raw);
         } catch {
           reject(new Error('Scanner returned unreadable data'));

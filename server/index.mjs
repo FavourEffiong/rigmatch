@@ -1,17 +1,26 @@
 import express from 'express';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { scanWindows } from './scan.mjs';
+import { isLocalHostHeader } from './host.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.PORT || 8787);
 const app = express();
 
-app.get('/api/health', (_req, res) => {
+function requireLocalHost(req, res) {
+  if (isLocalHostHeader(req.headers.host)) return true;
+  res.status(403).json({ ok: false, error: 'The scanner only answers on this computer.' });
+  return false;
+}
+
+app.get('/api/health', (req, res) => {
+  if (!requireLocalHost(req, res)) return;
   res.json({ ok: true });
 });
 
-app.get('/api/scan', async (_req, res) => {
+app.get('/api/scan', async (req, res) => {
+  if (!requireLocalHost(req, res)) return;
   try {
     const raw = await scanWindows();
     res.json({ ok: true, raw });
@@ -29,6 +38,10 @@ if (process.env.SERVE_STATIC === '1') {
   });
 }
 
-app.listen(port, '127.0.0.1', () => {
-  console.log(`RigMatch scanner on http://127.0.0.1:${port}`);
-});
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (invokedDirectly) {
+  app.listen(port, '127.0.0.1', () => {
+    console.log(`RigMatch scanner on http://127.0.0.1:${port}`);
+  });
+}

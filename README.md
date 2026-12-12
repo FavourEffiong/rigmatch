@@ -129,7 +129,11 @@ After deploy, the public URL shows the browser estimate. Full results still requ
 
 ## Limits
 
-- The scanner is Windows-only. It uses `Win32_Processor`, `Win32_VideoController`, disk and OS CIM data, the GPU registry key, and `nvidia-smi` when NVIDIA is present.
+- The scanner is Windows-only. It reads the processor, memory modules, chassis type, graphics adapters, physical disks, and free space on fixed drives. `nvidia-smi` is used when NVIDIA is present.
+- A discrete GPU is preferred when an integrated adapter is also present. Integrated graphics never use the fake dedicated-memory value Windows often reports.
+- `Ti`, `Super`, `XT`, and `Laptop` do not inherit the shorter desktop score. Add the full name to `data/scores.json` when that variant has been reviewed. Intel `K`, `F`, and `KF` chips use the base model already in the table.
+- A missing processor or graphics adapter stays unfinished. It does not become "Runs well".
+- The local API answers only when the request `Host` is localhost or `127.0.0.1`.
 - Class scores are a rough ladder so a laptop can be compared with a published example like "GTX 1060". They are not 3DMark or PassMark numbers.
 - The catalog is curated. It is not a live feed from Steam or the publishers.
 - The local API does not accept commands from the browser. It only runs the fixed scan script.

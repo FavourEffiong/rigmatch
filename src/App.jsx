@@ -219,13 +219,20 @@ export default function App() {
         <aside className="pc">
           <div className="pc-head">
             <h2>This PC</h2>
-            <span className={`pill source-${profile?.source || 'wait'}`}>
-              {scanning ? 'Scanning' : profile?.source === 'local' ? 'Local read' : 'Browser estimate'}
+            <span className={`pill source-${profile?.completeness === 'partial' && !scanning ? 'partial' : profile?.source || 'wait'}`}>
+              {scanning ? 'Scanning' : profile?.completeness === 'partial' ? 'Partial read' : profile?.source === 'local' ? 'Local read' : 'Browser estimate'}
             </span>
           </div>
           {profile ? (
             <>
-              {profile.model && <p className="model">{profile.model}</p>}
+              {profile.model && (
+                <p className="model">
+                  {profile.model}
+                  {profile.chassis === 'laptop' || profile.chassis === 'desktop'
+                    ? ` · ${profile.chassis === 'laptop' ? 'Laptop' : 'Desktop'}`
+                    : ''}
+                </p>
+              )}
               <dl>
                 <div>
                   <dt>Processor</dt>
@@ -238,12 +245,27 @@ export default function App() {
                   <dt>Graphics</dt>
                   <dd>
                     {profile.gpu.name}
-                    <small>{profile.gpu.vramGb ? `${profile.gpu.vramGb} GB dedicated` : 'Memory not reported'}</small>
+                    <small>
+                      {profile.gpu.vramGb
+                        ? `${profile.gpu.vramGb} GB dedicated`
+                        : profile.gpu.kind === 'integrated'
+                          ? 'Shared memory'
+                          : 'Memory not reported'}
+                    </small>
                   </dd>
                 </div>
                 <div>
                   <dt>Memory</dt>
-                  <dd>{profile.ramGb ? `${profile.ramGb} GB` : 'Hidden in the browser'}</dd>
+                  <dd>
+                    {profile.ramGb ? `${profile.ramGb} GB` : 'Hidden in the browser'}
+                    {profile.memoryModules?.length > 0 && (
+                      <small>
+                        {profile.memoryModules.map((mod) => (
+                          `${mod.sizeGb} GB${mod.type ? ` ${mod.type}` : ''}${mod.speedMhz ? ` ${mod.speedMhz} MHz` : ''}`
+                        )).join(' · ')}
+                      </small>
+                    )}
+                  </dd>
                 </div>
                 <div>
                   <dt>Free space</dt>
@@ -251,6 +273,9 @@ export default function App() {
                     {profile.freeGb ? `${profile.freeGb} GB largest free block` : 'Hidden in the browser'}
                     {profile.drives?.length > 0 && (
                       <small>{profile.drives.map((drive) => `${drive.id} ${drive.freeGb} GB free`).join(' · ')}</small>
+                    )}
+                    {profile.disks?.some((disk) => disk.mediaType) && (
+                      <small>{profile.disks.filter((disk) => disk.mediaType).map((disk) => `${disk.mediaType}${disk.model ? ` ${disk.model}` : ''}`).join(' · ')}</small>
                     )}
                   </dd>
                 </div>

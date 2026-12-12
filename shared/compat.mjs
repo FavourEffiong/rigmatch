@@ -34,13 +34,16 @@ export function evaluate(profile, title) {
     key: 'cpu',
     label: 'Processor',
     yours: profile.cpu.name,
-    detail: profile.cpu.confidence === 'estimated' ? 'Class estimated' : `Class score ${profile.cpu.score}`,
+    detail: profile.cpu.confidence === 'known' ? `Class score ${profile.cpu.score}` : profile.cpu.confidence === 'estimated' ? 'Class estimated' : 'Not read',
     minimumLabel: title.minimum.cpuLabel,
     recommendedLabel: title.recommended.cpuLabel,
     value: profile.cpu.score,
     minimum: title.minimum.cpu,
     recommended: title.recommended.cpu,
-    state: judge(profile.cpu.score, title.minimum.cpu, title.recommended.cpu),
+    state: judge(profile.cpu.score, title.minimum.cpu, title.recommended.cpu, {
+      known: Number(profile.cpu.score) > 0,
+    }),
+    blocksPass: true,
   });
 
   const gpuRequired = title.minimum.gpu > 0 || title.recommended.gpu > 0;
@@ -49,15 +52,16 @@ export function evaluate(profile, title) {
       key: 'gpu',
       label: 'Graphics',
       yours: profile.gpu.name,
-      detail: profile.gpu.confidence === 'estimated' ? 'Class estimated' : `Class score ${profile.gpu.score}`,
+      detail: profile.gpu.confidence === 'known' ? `Class score ${profile.gpu.score}` : profile.gpu.confidence === 'estimated' ? 'Class estimated' : 'Not read',
       minimumLabel: title.minimum.gpuLabel,
       recommendedLabel: title.recommended.gpuLabel,
       value: profile.gpu.score,
       minimum: title.minimum.gpu,
       recommended: title.recommended.gpu,
       state: judge(profile.gpu.score, title.minimum.gpu, title.recommended.gpu, {
-        known: profile.gpu.score > 0,
+        known: profile.gpu.kind !== 'unknown' && Number(profile.gpu.score) > 0,
       }),
+      blocksPass: true,
     });
   }
 
@@ -75,6 +79,7 @@ export function evaluate(profile, title) {
       state: judge(profile.gpu.vramGb, title.minimum.vram, title.recommended.vram || title.minimum.vram, {
         known: profile.gpu.vramGb > 0,
       }),
+      blocksPass: profile.gpu.kind === 'discrete',
     });
   }
 
@@ -125,21 +130,29 @@ export function evaluate(profile, title) {
 
   const counted = rows.filter((row) => row.state !== 'unknown');
   const below = rows.filter((row) => row.state === 'below');
-  const onlyStorage = below.length > 0 && below.every((row) => row.key === 'storage');
+  const belowHard = below.filter((row) => row.key !== 'storage');
+  const blocked = rows.some((row) => row.blocksPass && row.state === 'unknown');
   const atMinimum = rows.filter((row) => row.state === 'min');
 
   let status = 'unknown';
   if (counted.length === 0) status = 'unknown';
-  else if (below.length === 0 && atMinimum.length === 0) status = 'great';
-  else if (below.length === 0) status = 'playable';
-  else if (onlyStorage) status = 'space';
-  else status = 'short';
+  else if (belowHard.length) status = 'short';
+  else if (blocked) status = 'unknown';
+  else if (below.length) status = 'space';
+  else if (atMinimum.length) status = 'playable';
+  else status = 'great';
 
-  const summary = buildSummary(status, title.name, below, atMinimum);
+  const summary = buildSummary(status, title.name, below, atMinimum, rows);
   return { status, summary, rows };
 }
 
-function buildSummary(status, name, below, atMinimum) {
+function buildSummary(status, name, below, atMinimum, rows = []) {
+  if (status === 'unknown') {
+    const missing = rows.filter((row) => row.blocksPass && row.state === 'unknown').map((row) => row.label.toLowerCase());
+    if (missing.length === 0) return `Scan this PC before treating the ${name} result as final.`;
+    const verb = missing.length === 1 ? 'is' : 'are';
+    return `${name} stays unfinished until ${joinLabels(missing)} ${verb} read.`;
+  }
   if (status === 'great') {
     return `${name} clears the published recommended specs on this PC.`;
   }
