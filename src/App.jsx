@@ -17,6 +17,21 @@ function readSavedProfile() {
   return null;
 }
 
+async function readHardware() {
+  const response = await fetch(`${import.meta.env.BASE_URL}api/scan`);
+  const text = await response.text();
+  let body = {};
+  try {
+    body = JSON.parse(text);
+  } catch {
+    body = {};
+  }
+  if (!response.ok || !body.ok) {
+    throw new Error(body.error || 'Full hardware read is available when this app is running on the PC.');
+  }
+  return interpretLocal(body.raw, scores);
+}
+
 function keepEntered(current) {
   if (current?.source === 'local' || current?.source === 'manual') return current;
   return interpretBrowser(readBrowserHints(), scores);
@@ -185,10 +200,7 @@ export default function App() {
       setScanning(true);
       setScanError('');
       try {
-        const response = await fetch('/api/scan');
-        const body = await response.json();
-        if (!response.ok || !body.ok) throw new Error(body.error || 'Full hardware read is available when this app is running on the PC.');
-        if (!cancelled) setProfile(interpretLocal(body.raw, scores));
+        if (!cancelled) setProfile(await readHardware());
       } catch (error) {
         if (!cancelled) {
           setProfile((current) => keepEntered(current));
@@ -209,10 +221,7 @@ export default function App() {
     setScanning(true);
     setScanError('');
     try {
-      const response = await fetch('/api/scan');
-      const body = await response.json();
-      if (!response.ok || !body.ok) throw new Error(body.error || 'Full hardware read is available when this app is running on the PC.');
-      setProfile(interpretLocal(body.raw, scores));
+      setProfile(await readHardware());
     } catch (error) {
       setProfile((current) => keepEntered(current));
       setScanError(error.message || 'Full hardware read is available when this app is running on the PC.');
