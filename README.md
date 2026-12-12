@@ -1,0 +1,135 @@
+# RigMatch
+
+RigMatch checks whether a game or app fits the PC you are on. Open the app and it reads the processor, graphics, memory, free storage, and Windows version, then compares them with published minimum and recommended specs.
+
+The project already lives in `C:\Users\LATITUDE 5421\GitHub\rigmatch`.
+
+## Two ways it runs
+
+| | Local app | Hosted site (Vercel) |
+| --- | --- | --- |
+| What you get | Full hardware read from this Windows PC | A browser estimate only |
+| CPU model, RAM, free disk | Yes | Hidden by the browser |
+| GPU name | Yes, from Windows | Often yes, from WebGL |
+| Verdict quality | Usable for install decisions | A rough preview |
+
+A public website cannot see your CPU model, installed RAM, or free disk space. The accurate scan is a small local server that runs PowerShell on your machine and stays bound to `127.0.0.1`. Vercel only hosts the page. On the hosted site, `/api/scan` answers that a full read has to happen locally, and the page falls back to the browser estimate.
+
+## Run it on this PC
+
+```powershell
+cd "C:\Users\LATITUDE 5421\GitHub\rigmatch"
+npm install
+npm run dev
+```
+
+Open http://localhost:5173/. The page scans on load. **Scan again** repeats the read.
+
+- `npm test` checks the scoring and verdict logic.
+- `npm run build` creates the static site in `dist`.
+- `npm start` runs only the scanner API on http://127.0.0.1:8787.
+
+## What the page does
+
+- Shows this PC: model, processor, graphics, RAM, free space per drive, and Windows.
+- Lists games, creative apps, and dev tools with a verdict: **Runs well**, **Playable**, **Needs disk space**, **Below minimum**, or **Needs a scan**.
+- Opens a breakdown for processor, graphics, graphics memory, RAM, free storage, and Windows. Each row is marked against the minimum and the recommended example.
+- Search and category filters narrow the list.
+- **Check your own requirements** compares this PC with specs you type in, for software that is not in the list.
+
+Verdicts follow usual published requirements. Meeting those numbers means the hardware clears the published line. Some games still open below that line on low settings. Ray tracing sits above most recommended GPUs.
+
+## How a verdict is decided
+
+Each title in `data/catalog.json` stores a class score plus a human label for the CPU and GPU, along with RAM, VRAM, install size, and Windows version.
+
+`shared/hardware.mjs` turns a scan into scores:
+
+- Known chips in `data/scores.json` get a fixed class score. The longest model name wins, so `RTX 3060 Ti` does not get scored as a plain `RTX 3060`.
+- Unknown chips are estimated from core count and clock, or from the GPU name and VRAM. The page says when a score is estimated.
+- Integrated graphics (Intel UHD, Iris, AMD Vega) do not use the fake 1–2 GB value Windows often reports. Dedicated memory stays "not reported" unless the registry or `nvidia-smi` gives a real figure.
+- RAM is snapped to common sizes, so 15.8 GB is shown as 16 GB.
+- Free storage is the largest free block on a fixed drive.
+
+`shared/compat.mjs` compares your scores with the title:
+
+- At or above recommended: meets recommended.
+- At or above minimum, under recommended: meets minimum.
+- Under minimum: below minimum.
+- Missing data (VRAM on an iGPU, RAM in the browser) is left as not reported and does not fail the verdict by itself.
+- If the only miss is free disk space, the status is **Needs disk space**.
+
+## Project map
+
+```
+api/scan.js            Vercel answer when a deep scan is requested on the hosted site
+data/catalog.json      Games and apps, with minimum and recommended specs
+data/scores.json       CPU and GPU model names mapped to class scores
+server/scan.ps1        Windows hardware read (CPU, RAM, GPU, disks)
+server/scan.mjs        Runs the PowerShell script and parses JSON
+server/index.mjs       Local API on 127.0.0.1:8787
+server/dev.mjs         Starts the API and Vite together
+shared/hardware.mjs    Turns a raw scan or browser hints into a profile
+shared/compat.mjs      Compares a profile with a title
+shared/compat.test.mjs Tests for matching and verdicts
+src/App.jsx            The page
+src/styles.css         Layout and color
+vercel.json            Vercel build settings
+```
+
+## Add a game or app
+
+Add an object to `data/catalog.json`:
+
+```json
+{
+  "id": "example",
+  "name": "Example Game",
+  "category": "game",
+  "blurb": "One sentence on what matters for this title.",
+  "minimum": {
+    "cpu": 52,
+    "cpuLabel": "Core i5-8400",
+    "gpu": 42,
+    "gpuLabel": "GTX 1060 6GB",
+    "vram": 6,
+    "ram": 12,
+    "storage": 70,
+    "os": 10
+  },
+  "recommended": {
+    "cpu": 74,
+    "cpuLabel": "Core i5-12400",
+    "gpu": 68,
+    "gpuLabel": "RTX 3060",
+    "vram": 8,
+    "ram": 16,
+    "storage": 70,
+    "os": 10
+  }
+}
+```
+
+`category` is `game`, `creative`, or `dev`. Set `gpu` and `vram` to `0` when the software does not need a GPU. The numeric scores must match the labels, using `data/scores.json` as the scale. A GTX 1060 label belongs with score `42`, because that is the score stored for `gtx 1060`.
+
+To recognize a new chip, add `{ "match": "rtx 5070", "score": 90 }` to the right list in `data/scores.json`. Match strings are lowercase. Put the more specific name in the list too (`rtx 3060 ti` as well as `rtx 3060`).
+
+## Deploy on Vercel
+
+The site is a static Vite build plus one small function.
+
+1. Push this repo to GitHub.
+2. In Vercel, import the repo.
+3. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`. No environment variables.
+4. Deploy.
+
+`vercel.json` already sets the framework, build command, and output directory. `api/scan.js` is the hosted stand-in for the local scanner. Do not point the hosted site at a person's PowerShell scanner. The scanner is local and only listens on localhost.
+
+After deploy, the public URL shows the browser estimate. Full results still require `npm run dev` on the Windows PC.
+
+## Limits
+
+- The scanner is Windows-only. It uses `Win32_Processor`, `Win32_VideoController`, disk and OS CIM data, the GPU registry key, and `nvidia-smi` when NVIDIA is present.
+- Class scores are a rough ladder so a laptop can be compared with a published example like "GTX 1060". They are not 3DMark or PassMark numbers.
+- The catalog is curated. It is not a live feed from Steam or the publishers.
+- The local API does not accept commands from the browser. It only runs the fixed scan script.
