@@ -362,6 +362,10 @@ small { display: block; color: var(--muted); margin-top: 3px; }
   width: 2px;
   background: rgba(255, 255, 255, 0.85);
 }
+.library { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; }
+.library .card img { width: 120px; height: 45px; object-fit: cover; border-radius: 8px; background: #000; flex: none; }
+.logo-fallback { width: 120px; height: 45px; display: grid; place-items: center; border-radius: 8px; background: #000; color: var(--muted); font-size: 12px; flex: none; }
+.logo-hero { display: block; width: min(460px, 100%); border-radius: 16px; margin: 10px 0; }
 .catalog { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .card {
   width: 100%;

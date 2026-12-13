@@ -11,6 +11,12 @@ const PROFILE_KEY = 'rigmatch-profile';
 const inApp = import.meta.env.VITE_SURFACE === 'app';
 const VERSION_URL = 'https://favoureffiong.github.io/rigmatch/app-version.json';
 
+function libraryUrl(query) {
+  const path = `${import.meta.env.BASE_URL}api/library?${query}`;
+  if (import.meta.env.DEV || import.meta.env.VITE_SURFACE === 'app') return path;
+  return `https://rigmatch-pearl.vercel.app/api/library?${query}`;
+}
+
 function compareVersions(left, right) {
   const a = String(left || '').split('.').map(Number);
   const b = String(right || '').split('.').map(Number);
@@ -196,6 +202,9 @@ export default function App() {
   const [scanning, setScanning] = useState(true);
   const [scanError, setScanError] = useState('');
   const [query, setQuery] = useState('');
+  const [libraryHits, setLibraryHits] = useState([]);
+  const [libraryNote, setLibraryNote] = useState('');
+  const [libraryPick, setLibraryPick] = useState(null);
   const [filter, setFilter] = useState('all');
   const [selectedId, setSelectedId] = useState('valorant');
   const [manual, setManual] = useState({
@@ -264,7 +273,49 @@ export default function App() {
   }, [filter, query]);
 
   const selected = visible.find((item) => item.id === selectedId) || visible[0] || null;
-  const selectedResult = selected ? evaluate(profile, selected) : null;
+  const active = libraryPick || selected;
+  const activeResult = active ? evaluate(profile, active) : null;
+
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setLibraryHits([]);
+      setLibraryNote('');
+      return undefined;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        setLibraryNote('Searching Steam…');
+        const response = await fetch(libraryUrl(`q=${encodeURIComponent(q)}`), { signal: controller.signal });
+        const body = await response.json();
+        if (!response.ok || !body.ok) throw new Error(body.error || 'The library did not answer.');
+        setLibraryHits(body.results || []);
+        setLibraryNote('');
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        setLibraryHits([]);
+        setLibraryNote('The Steam library did not answer. The list below still works.');
+      }
+    }, 350);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+  async function openSteam(hit) {
+    setLibraryNote('Reading the Steam page…');
+    try {
+      const response = await fetch(libraryUrl(`appid=${hit.appid}`));
+      const body = await response.json();
+      if (!response.ok || !body.ok) throw new Error(body.error || 'Steam did not publish that page.');
+      setLibraryPick(body.title);
+      setLibraryNote('');
+    } catch (error) {
+      setLibraryNote(error.message || 'The Steam page did not load.');
+    }
+  }
 
   const customTitle = {
     name: custom.name.trim() || 'Custom software',
@@ -440,28 +491,46 @@ export default function App() {
               ))}
             </div>
           </div>
+          <p className="blurb">The list below is the hand-checked catalogue. A search of two or more letters also asks Steam for Windows games and apps, including the store logo.</p>
+          {libraryNote ? <p className="blurb">{libraryNote}</p> : null}
+          {libraryHits.some((hit) => hit.origin === 'steam') && (
+            <ul className="library">
+              {libraryHits.filter((hit) => hit.origin === 'steam').map((hit) => (
+                <li key={hit.id}>
+                  <button type="button" className={libraryPick?.id === hit.id ? 'card on' : 'card'} onClick={() => openSteam(hit)}>
+                    {hit.logo ? <img src={hit.logo} alt="" /> : <span className="logo-fallback">Steam</span>}
+                    <span>
+                      <strong>{hit.name}</strong>
+                      <small>Steam store page</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
-          {selected && selectedResult && (
-            <article className={`detail is-${selectedResult.status}`}>
+          {active && activeResult && (
+            <article className={`detail is-${activeResult.status}`}>
               <div className="detail-head">
                 <div>
-                  <p className="eyebrow">{FILTERS.find((item) => item[0] === selected.category)?.[1] || selected.category}</p>
-                  <h2>{selected.name}</h2>
-                  <p className="blurb">{selected.blurb}</p>
-                  {selected.status === 'checked' && selected.source?.url ? (
+                  <p className="eyebrow">{FILTERS.find((item) => item[0] === active.category)?.[1] || active.category}</p>
+                  <h2>{active.name}</h2>
+                  {active.logo ? <img className="logo-hero" src={active.logo} alt="" /> : null}
+                  <p className="blurb">{active.blurb}</p>
+                  {active.status === 'checked' && active.source?.url ? (
                     <p className="cite">
-                      <a href={selected.source.url} rel="noreferrer">Publisher page</a>
-                      {selected.version ? ` · ${selected.version}` : ''}
-                      {selected.source.retrieved ? ` · read ${selected.source.retrieved}` : ''}
+                      <a href={active.source.url} rel="noreferrer">{String(active.id).startsWith('steam-') ? 'Steam page' : 'Publisher page'}</a>
+                      {active.version ? ` · ${active.version}` : ''}
+                      {active.source.retrieved ? ` · read ${active.source.retrieved}` : ''}
                     </p>
                   ) : (
                     <p className="cite">Not checked against a publisher page.</p>
                   )}
-                  {selected.note ? <p className="cite">{selected.note}</p> : null}
+                  {active.note ? <p className="cite">{active.note}</p> : null}
                 </div>
-                <span className="status">{STATUS_LABEL[selectedResult.status]}</span>
+                <span className="status">{STATUS_LABEL[activeResult.status]}</span>
               </div>
-              <ResultBody result={selectedResult} />
+              <ResultBody result={activeResult} />
             </article>
           )}
 
@@ -472,8 +541,8 @@ export default function App() {
                 <li key={item.id}>
                   <button
                     type="button"
-                    className={item.id === selected?.id ? 'card on' : 'card'}
-                    onClick={() => setSelectedId(item.id)}
+                    className={!libraryPick && item.id === selected?.id ? 'card on' : 'card'}
+                    onClick={() => { setLibraryPick(null); setSelectedId(item.id); }}
                   >
                     <span>
                       <strong>{item.name}</strong>

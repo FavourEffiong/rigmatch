@@ -114,7 +114,7 @@ export function Home({ visit, downloadUrl, profile }) {
         <a className="path" href={href('/check')} onClick={visit}>
           <p className="mark">1</p>
           <h2>Check</h2>
-          <p>Search the catalogue and read whether a title clears the published minimum and recommended lines.</p>
+          <p>Search the hand-checked list, or a Windows game on Steam. Steam results include the store logo and the requirement text from that page.</p>
         </a>
         <a className="path" href={href('/pc')} onClick={visit}>
           <p className="mark">2</p>

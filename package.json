@@ -8,7 +8,7 @@
     "build": "vite build",
     "app": "node server/desktop.mjs",
     "pack:win": "node scripts/pack-windows.mjs",
-    "test": "node shared/compat.test.mjs && node shared/embed.test.mjs"
+    "test": "node shared/compat.test.mjs && node shared/embed.test.mjs && node shared/library.test.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"

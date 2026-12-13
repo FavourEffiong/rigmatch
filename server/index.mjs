@@ -1,6 +1,9 @@
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import catalog from '../data/catalog/index.mjs';
+import scores from '../data/scores.json' with { type: 'json' };
+import { libraryResponse } from '../shared/library.mjs';
 import { scanWindows } from './scan.mjs';
 import { isLocalHostHeader } from './host.mjs';
 
@@ -17,6 +20,13 @@ function requireLocalHost(req, res) {
 app.get('/api/health', (req, res) => {
   if (!requireLocalHost(req, res)) return;
   res.json({ ok: true });
+});
+
+app.get('/api/library', async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const url = new URL(req.originalUrl, 'http://127.0.0.1');
+  const result = await libraryResponse(url, { catalog, scores });
+  res.status(result.status).json(result.body);
 });
 
 app.get('/api/scan', async (req, res) => {

@@ -54,7 +54,8 @@ export function evaluate(profile, title) {
   const { minimum, recommended } = requirementPair(title);
   const rows = [];
 
-  if (stated(minimum.cpu) || stated(recommended.cpu)) {
+  const cpuScored = stated(minimum.cpu) || stated(recommended.cpu);
+  if (cpuScored || minimum.cpuUnscored || recommended.cpuUnscored) {
     rows.push({
       key: 'cpu',
       label: 'Processor',
@@ -65,14 +66,15 @@ export function evaluate(profile, title) {
       value: profile.cpu.score,
       minimum: minimum.cpu,
       recommended: recommended.cpu,
-      state: judge(profile.cpu.score, minimum.cpu, recommended.cpu, {
+      state: cpuScored ? judge(profile.cpu.score, minimum.cpu, recommended.cpu, {
         known: Number(profile.cpu.score) > 0,
-      }),
+      }) : 'unknown',
       blocksPass: true,
     });
   }
 
-  const gpuRequired = minimum.gpu > 0 || recommended.gpu > 0;
+  const gpuRequired = minimum.gpu > 0 || recommended.gpu > 0 || minimum.gpuUnscored || recommended.gpuUnscored;
+  const gpuScored = minimum.gpu > 0 || recommended.gpu > 0;
   if (gpuRequired) {
     rows.push({
       key: 'gpu',
@@ -84,9 +86,9 @@ export function evaluate(profile, title) {
       value: profile.gpu.score,
       minimum: minimum.gpu,
       recommended: recommended.gpu,
-      state: judge(profile.gpu.score, minimum.gpu, recommended.gpu, {
+      state: gpuScored ? judge(profile.gpu.score, minimum.gpu, recommended.gpu, {
         known: profile.gpu.kind !== 'unknown' && Number(profile.gpu.score) > 0,
-      }),
+      }) : 'unknown',
       blocksPass: true,
     });
   }
