@@ -115,11 +115,24 @@ if ($cpu) {
   $mhz = [int]$cpu.MaxClockSpeed
 }
 
+$bios = Get-CimInstance Win32_BIOS | Select-Object -First 1
 $ramBytes = 0L
 $model = ''
+$pcName = ''
+$manufacturer = ''
+$product = ''
+$family = ''
+$biosVersion = ''
 if ($cs) {
   $ramBytes = [int64]$cs.TotalPhysicalMemory
-  $model = (([string]$cs.Manufacturer) + ' ' + ([string]$cs.Model)).Trim()
+  $pcName = ([string]$cs.Name).Trim()
+  $manufacturer = ([string]$cs.Manufacturer).Trim()
+  $product = ([string]$cs.Model).Trim()
+  $family = ([string]$cs.SystemFamily).Trim()
+  $model = ($manufacturer + ' ' + $product).Trim()
+}
+if ($bios) {
+  $biosVersion = ([string]$bios.SMBIOSBIOSVersion).Trim()
 }
 
 $osName = ''
@@ -140,6 +153,13 @@ $result = [PSCustomObject]@{
   }
   RamBytes = $ramBytes
   Model = $model
+  Pc = [PSCustomObject]@{
+    Name = $pcName
+    Manufacturer = $manufacturer
+    Product = $product
+    Family = $family
+    Bios = $biosVersion
+  }
   Os = [PSCustomObject]@{
     Name = $osName
     Version = $osVersion

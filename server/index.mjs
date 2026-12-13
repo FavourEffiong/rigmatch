@@ -6,7 +6,7 @@ import { isLocalHostHeader } from './host.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.PORT || 8787);
-const app = express();
+export const app = express();
 
 function requireLocalHost(req, res) {
   if (isLocalHostHeader(req.headers.host)) return true;
@@ -33,8 +33,11 @@ app.get('/api/scan', async (req, res) => {
 if (process.env.SERVE_STATIC === '1') {
   const dist = path.join(root, 'dist');
   app.use(express.static(dist));
-  app.get('*', (_req, res) => {
-    res.sendFile(path.join(dist, 'index.html'));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    res.sendFile(path.join(dist, 'index.html'), (error) => {
+      if (error) next(error);
+    });
   });
 }
 

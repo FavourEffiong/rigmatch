@@ -6,6 +6,8 @@
     "dev": "node server/dev.mjs",
     "start": "node server/index.mjs",
     "build": "vite build",
+    "app": "node server/desktop.mjs",
+    "pack:win": "node scripts/pack-windows.mjs",
     "test": "node shared/compat.test.mjs"
   },
   "dependencies": {

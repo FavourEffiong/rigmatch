@@ -15,7 +15,17 @@ The project already lives in `C:\Users\LATITUDE 5421\GitHub\rigmatch`.
 
 A public website cannot see your CPU model, installed RAM, or free disk space. The accurate scan is a small local server that runs PowerShell on your machine and stays bound to `127.0.0.1`. Vercel only hosts the page. On the hosted site, `/api/scan` answers that a full read has to happen locally, and the page falls back to the browser estimate.
 
-## Run it on this PC
+## Windows app
+
+A website cannot read the processor, memory, disk, computer name, or model. The full read is a Windows app. It stays on `127.0.0.1` and only runs `server/scan.ps1`. A Mac build is not part of this yet.
+
+`npm run pack:win` writes `release/RigMatch-Setup.exe`. Running that installer copies the app to the current user's programs folder, adds a Start menu shortcut, and registers it under Settings, Apps. Uninstall from that list. It does not need an administrator account.
+
+The installed app checks `https://favoureffiong.github.io/rigmatch/app-version.json` when it opens. That request sends no hardware. If the published version is newer, the app shows a download link. The user runs the new installer, which replaces the files in the same folder. The app does not download or replace itself in the background.
+
+On a machine with this repo, `npm run app` opens a local window at http://127.0.0.1:8788/ without going through the installer.
+
+## Run the dev page on this PC
 
 ```powershell
 cd "C:\Users\LATITUDE 5421\GitHub\rigmatch"
@@ -70,7 +80,9 @@ data/scores.json       CPU and GPU model names mapped to class scores
 server/scan.ps1        Windows hardware read (CPU, RAM, GPU, disks)
 server/scan.mjs        Runs the PowerShell script and parses JSON
 server/index.mjs       Local API on 127.0.0.1:8787
+server/desktop.mjs     Windows app: page plus scan on 127.0.0.1:8788
 server/dev.mjs         Starts the API and Vite together
+scripts/pack-windows.mjs  Builds release/RigMatch-windows.zip
 shared/hardware.mjs    Turns a raw scan or browser hints into a profile
 shared/compat.mjs      Compares a profile with a title
 shared/compat.test.mjs Tests for matching and verdicts
@@ -141,7 +153,7 @@ The site is a static Vite build plus one small function.
 
 `vercel.json` already sets the framework, build command, and output directory. `api/scan.js` is the hosted stand-in for the local scanner. Do not point the hosted site at a person's PowerShell scanner. The scanner is local and only listens on localhost.
 
-After deploy, open the site and request `/api/scan`. The function answers HTTP 501 and does not read hardware. The page then offers the browser estimate and the **Type a PC** form. A full read still requires `npm run dev` on the Windows PC.
+After deploy, open the site and request `/api/scan`. The function answers HTTP 501 and does not read hardware. The page then offers the browser estimate and the **Type a PC** form. A full read is the Windows app (`npm run app` or the zip from `npm run pack:win`).
 
 ## Limits
 

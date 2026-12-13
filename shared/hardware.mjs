@@ -175,11 +175,26 @@ function scoreGpuRecord(name, vramGb, table) {
   return { score: estimateGpu(name, vramGb), confidence: 'estimated', matched: '' };
 }
 
-function cleanName(name) {
-  return String(name || 'Unknown')
+function tidy(name) {
+  return String(name || '')
     .replace(/\(R\)|\(TM\)|\(C\)/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function cleanName(name) {
+  return tidy(name) || 'Unknown';
+}
+
+function readPc(raw) {
+  const pc = raw.Pc || {};
+  return {
+    name: tidy(pc.Name),
+    manufacturer: tidy(pc.Manufacturer),
+    product: tidy(pc.Product),
+    family: tidy(pc.Family),
+    bios: tidy(pc.Bios),
+  };
 }
 
 function choosePrimary(gpus) {
@@ -297,6 +312,7 @@ export function interpretLocal(raw, tables) {
     source: 'local',
     scannedAt: new Date().toISOString(),
     model: cleanName(raw.Model),
+    pc: readPc(raw),
     chassis,
     completeness,
     cpu,
@@ -334,6 +350,7 @@ export function interpretBrowser(hints, tables) {
     source: 'browser',
     scannedAt: new Date().toISOString(),
     model: '',
+    pc: { name: '', manufacturer: '', product: '', family: '', bios: '' },
     cpu: {
       name: cores ? `${cores} logical cores` : 'Unknown CPU',
       cores,

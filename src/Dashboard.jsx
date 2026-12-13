@@ -58,10 +58,11 @@ export default function Dashboard({ profile, scanning, scanError }) {
         <div>
           <h2>This PC</h2>
           <p className="model">
-            {profile?.model || (scanning ? 'Looking at this computer…' : 'Scan this PC to fill the profile')}
-            {profile?.chassis === 'laptop' || profile?.chassis === 'desktop'
-              ? ` · ${profile.chassis === 'laptop' ? 'Laptop' : 'Desktop'}`
-              : ''}
+            {[
+              profile?.pc?.name,
+              profile?.model || (scanning ? 'Looking at this computer…' : 'Scan this PC to fill the profile'),
+              profile?.chassis === 'laptop' ? 'Laptop' : profile?.chassis === 'desktop' ? 'Desktop' : '',
+            ].filter(Boolean).join(' · ')}
           </p>
         </div>
         <div className="dash-meta">
@@ -170,6 +171,10 @@ export default function Dashboard({ profile, scanning, scanError }) {
             onToggle={toggle}
           >
             <p>{profile.os?.version ? `Version ${profile.os.version}` : 'Build version was not reported.'}</p>
+            {profile.pc?.name ? <p>Computer name {profile.pc.name}</p> : null}
+            {profile.pc?.family ? <p>Family {profile.pc.family}</p> : null}
+            {profile.pc?.product ? <p>Model {profile.pc.product}</p> : null}
+            {profile.pc?.bios ? <p>BIOS {profile.pc.bios}</p> : null}
             <p>{profile.source === 'local' ? 'Read from this computer.' : 'Inferred from the browser. Windows 11 still looks like Windows 10 here.'}</p>
           </SpecCard>
         </div>

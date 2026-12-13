@@ -20,6 +20,7 @@ const profile = interpretLocal(
     Cpu: { Name: '11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz', Cores: 6, Threads: 12, Mhz: 2700 },
     RamBytes: 16 * 1024 ** 3,
     Model: 'Dell Inc. Latitude 5421',
+    Pc: { Name: 'BENCH', Manufacturer: 'Dell Inc.', Product: 'Latitude 5421', Family: 'Latitude', Bios: '1.19.0' },
     Os: { Name: 'Microsoft Windows 11 Pro', Version: '10.0.26200', Arch: '64-bit' },
     Gpus: [{ Name: 'Intel(R) Iris(R) Xe Graphics', AdapterBytes: 1073741824, Driver: '1' }],
     RegistryGpus: [{ Name: 'Intel(R) Iris(R) Xe Graphics', VramBytes: 1073741824 }],
@@ -29,6 +30,10 @@ const profile = interpretLocal(
   scores,
 );
 
+assert.equal(profile.pc.name, 'BENCH');
+assert.equal(profile.pc.family, 'Latitude');
+assert.equal(profile.pc.bios, '1.19.0');
+assert.equal(profile.model, 'Dell Inc. Latitude 5421');
 assert.equal(profile.cpu.score, 64);
 assert.equal(profile.gpu.score, 20);
 assert.equal(profile.ramGb, 16);

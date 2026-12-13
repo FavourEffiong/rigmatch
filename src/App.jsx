@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import appVersion from '../shared/app-version.json';
 import catalog from '../data/catalog/index.mjs';
 import scores from '../data/scores.json';
 import { interpretBrowser, interpretLocal } from '../shared/hardware.mjs';
@@ -6,6 +7,18 @@ import { STATUS_LABEL, evaluate } from '../shared/compat.mjs';
 import Dashboard from './Dashboard.jsx';
 
 const PROFILE_KEY = 'rigmatch-profile';
+const inApp = import.meta.env.VITE_SURFACE === 'app';
+const VERSION_URL = 'https://favoureffiong.github.io/rigmatch/app-version.json';
+
+function compareVersions(left, right) {
+  const a = String(left || '').split('.').map(Number);
+  const b = String(right || '').split('.').map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    const gap = (a[i] || 0) - (b[i] || 0);
+    if (gap) return gap;
+  }
+  return 0;
+}
 
 function readSavedProfile() {
   try {
@@ -27,7 +40,7 @@ async function readHardware() {
     body = {};
   }
   if (!response.ok || !body.ok) {
-    throw new Error(body.error || 'Full hardware read is available when this app is running on the PC.');
+    throw new Error(body.error || 'Full hardware read runs in the RigMatch Windows app on this PC.');
   }
   return interpretLocal(body.raw, scores);
 }
@@ -204,7 +217,7 @@ export default function App() {
       } catch (error) {
         if (!cancelled) {
           setProfile((current) => keepEntered(current));
-          setScanError(error.message || 'Full hardware read is available when this app is running on the PC.');
+          setScanError(error.message || 'Full hardware read runs in the RigMatch Windows app on this PC.');
         }
       } finally {
         if (!cancelled) setScanning(false);
@@ -224,7 +237,7 @@ export default function App() {
       setProfile(await readHardware());
     } catch (error) {
       setProfile((current) => keepEntered(current));
-      setScanError(error.message || 'Full hardware read is available when this app is running on the PC.');
+      setScanError(error.message || 'Full hardware read runs in the RigMatch Windows app on this PC.');
     } finally {
       setScanning(false);
     }
@@ -268,11 +281,28 @@ export default function App() {
   };
   const customResult = evaluate(profile, customTitle);
 
+  const [update, setUpdate] = useState(null);
+
   useEffect(() => {
     if (profile?.source === 'local' || profile?.source === 'manual') {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
     }
   }, [profile]);
+
+  useEffect(() => {
+    if (!inApp) return undefined;
+    let stopped = false;
+    fetch(VERSION_URL)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((remote) => {
+        if (stopped || !remote?.version || !remote.url) return;
+        if (compareVersions(remote.version, appVersion.version) > 0) setUpdate(remote);
+      })
+      .catch(() => {});
+    return () => {
+      stopped = true;
+    };
+  }, []);
 
   return (
     <div className="page">
@@ -281,13 +311,27 @@ export default function App() {
           <p className="mark">RigMatch</p>
           <h1>Will it run on this PC?</h1>
           <p className="lede">
-            RigMatch compares this PC with published requirements. On the website it can see a graphics name and a core count from the browser. It cannot read the exact processor, installed memory, or free disk. Type those in, or run the app on the Windows PC for a full read.
+            RigMatch compares this PC with published requirements. On the website it can see a graphics name and a core count from the browser. It cannot read the exact processor, installed memory, or free disk. The Windows app reads those on the PC and does not send the hardware away. A Mac app is not part of this yet.
           </p>
         </div>
-        <button className="scan" type="button" onClick={rescan} disabled={scanning}>
-          {scanning ? 'Reading this PC…' : 'Scan again'}
-        </button>
+        <div className="actions">
+          {inApp ? null : (
+            <a className="scan" href={appVersion.url}>Download for Windows</a>
+          )}
+          <button className="scan" type="button" onClick={rescan} disabled={scanning}>
+            {scanning ? 'Reading this PC…' : 'Scan again'}
+          </button>
+        </div>
       </header>
+
+      {update ? (
+        <p className="banner">
+          RigMatch {update.version} is ready. <a href={update.url}>Download the installer</a> and run it. That replaces this copy. RigMatch does not update itself in the background.
+        </p>
+      ) : null}
+      {!inApp ? (
+        <p className="footnote">The Windows download installs for this user. Uninstall it from Settings, Apps. When a newer version is published, the installed app shows a download link. You run that installer yourself.</p>
+      ) : null}
 
       <Dashboard profile={profile} scanning={scanning} scanError={scanError} />
 
