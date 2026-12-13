@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import catalog from '../data/catalog/index.mjs';
 import scores from '../data/scores.json' with { type: 'json' };
 import { evaluate } from './compat.mjs';
 import { parseSteamRequirements, steamTitle } from './library.mjs';
@@ -49,5 +50,12 @@ const strong = {
   chassis: 'desktop',
 };
 assert.equal(evaluate(strong, unscored).status, 'unknown');
+
+const windows11 = catalog.find((item) => item.id === 'windows-11');
+const windows10 = catalog.find((item) => item.id === 'windows-10');
+assert.equal(windows11.category, 'os');
+assert.equal(windows11.source.url.includes('windows-11-specifications'), true);
+assert.equal(evaluate(strong, windows11).status, 'unknown');
+assert.equal(evaluate(strong, windows10).status, 'great');
 
 console.log('library tests passed');

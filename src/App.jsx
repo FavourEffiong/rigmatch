@@ -98,6 +98,7 @@ const FILTERS = [
   ['dev', 'Dev tools'],
   ['engineering', 'Engineering'],
   ['productivity', 'Productivity'],
+  ['os', 'Operating systems'],
 ];
 
 const CPU_CLASSES = [
@@ -491,7 +492,7 @@ export default function App() {
               ))}
             </div>
           </div>
-          <p className="blurb">The list below is the hand-checked catalogue. A search of two or more letters also asks Steam for Windows games and apps, including the store logo.</p>
+          <p className="blurb">The list includes games, apps, and Windows itself. A search of two or more letters also asks Steam for Windows games and software, including the store logo.</p>
           {libraryNote ? <p className="blurb">{libraryNote}</p> : null}
           {libraryHits.some((hit) => hit.origin === 'steam') && (
             <ul className="library">
@@ -501,7 +502,7 @@ export default function App() {
                     {hit.logo ? <img src={hit.logo} alt="" /> : <span className="logo-fallback">Steam</span>}
                     <span>
                       <strong>{hit.name}</strong>
-                      <small>Steam store page</small>
+                      <small>Steam game or app</small>
                     </span>
                   </button>
                 </li>
