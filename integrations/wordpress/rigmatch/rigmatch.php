@@ -2,7 +2,7 @@
 /**
  * Plugin Name: RigMatch
  * Description: Show a RigMatch compatibility card in a post. The check runs in the visitor's browser.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Author: RigMatch
  * License: MIT
  */
@@ -100,7 +100,7 @@ function rigmatch_register_block() {
         'rigmatch-block',
         plugins_url('block.js', __FILE__),
         array('wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor'),
-        '0.2.0',
+        '0.3.0',
         false
     );
     wp_add_inline_script(
@@ -113,3 +113,122 @@ function rigmatch_register_block() {
     ));
 }
 add_action('init', 'rigmatch_register_block');
+
+function rigmatch_append_card($content) {
+    if (is_admin() || is_feed() || !is_main_query() || !in_the_loop()) {
+        return $content;
+    }
+    if (get_option('rigmatch_auto', '1') !== '1') {
+        return $content;
+    }
+    $where = get_option('rigmatch_where', 'posts');
+    if ($where === 'pages' && !is_page()) {
+        return $content;
+    }
+    if ($where === 'both' && !is_singular(array('post', 'page'))) {
+        return $content;
+    }
+    if ($where !== 'pages' && $where !== 'both' && !is_singular('post')) {
+        return $content;
+    }
+    if (strpos($content, 'embed.js') !== false) {
+        return $content;
+    }
+    $pick = get_option('rigmatch_pick', 'title');
+    if ($pick === 'fixed') {
+        return $content . rigmatch_markup(get_option('rigmatch_fixed', ''), '');
+    }
+    if ($pick === 'search') {
+        return $content . rigmatch_markup('', '');
+    }
+    $src = 'https://favoureffiong.github.io/rigmatch/embed.js';
+    $title = wp_strip_all_tags(get_the_title());
+    return $content . '<script src="' . esc_url($src) . '" data-text="' . esc_attr($title) . '"></script>';
+}
+add_filter('the_content', 'rigmatch_append_card', 20);
+
+function rigmatch_sanitize_flag($value) {
+    return $value === '1' ? '1' : '0';
+}
+
+function rigmatch_sanitize_where($value) {
+    return in_array($value, array('posts', 'pages', 'both'), true) ? $value : 'posts';
+}
+
+function rigmatch_sanitize_pick($value) {
+    return in_array($value, array('title', 'search', 'fixed'), true) ? $value : 'title';
+}
+
+function rigmatch_register_settings() {
+    register_setting('rigmatch', 'rigmatch_auto', array('sanitize_callback' => 'rigmatch_sanitize_flag', 'default' => '1'));
+    register_setting('rigmatch', 'rigmatch_where', array('sanitize_callback' => 'rigmatch_sanitize_where', 'default' => 'posts'));
+    register_setting('rigmatch', 'rigmatch_pick', array('sanitize_callback' => 'rigmatch_sanitize_pick', 'default' => 'title'));
+    register_setting('rigmatch', 'rigmatch_fixed', array('sanitize_callback' => 'rigmatch_clean_id', 'default' => 'cyberpunk'));
+}
+add_action('admin_init', 'rigmatch_register_settings');
+
+function rigmatch_settings_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    $auto = get_option('rigmatch_auto', '1');
+    $where = get_option('rigmatch_where', 'posts');
+    $pick = get_option('rigmatch_pick', 'title');
+    $fixed = get_option('rigmatch_fixed', 'cyberpunk');
+    ?>
+    <div class="wrap">
+        <h1>RigMatch</h1>
+        <p>When this is on, every matching post gets a card at the end. The check still runs in the visitor's browser. A post that already contains a RigMatch card is left alone.</p>
+        <form action="options.php" method="post">
+            <?php settings_fields('rigmatch'); ?>
+            <table class="form-table">
+                <tr>
+                    <th scope="row">Automatic cards</th>
+                    <td>
+                        <input type="hidden" name="rigmatch_auto" value="0">
+                        <label><input type="checkbox" name="rigmatch_auto" value="1" <?php checked($auto, '1'); ?>> Add a card without editing each post</label>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Show on</th>
+                    <td>
+                        <select name="rigmatch_where">
+                            <option value="posts" <?php selected($where, 'posts'); ?>>Posts</option>
+                            <option value="pages" <?php selected($where, 'pages'); ?>>Pages</option>
+                            <option value="both" <?php selected($where, 'both'); ?>>Posts and pages</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Which card</th>
+                    <td>
+                        <select name="rigmatch_pick">
+                            <option value="title" <?php selected($pick, 'title'); ?>>Match the post title, otherwise a search</option>
+                            <option value="search" <?php selected($pick, 'search'); ?>>Search on every post</option>
+                            <option value="fixed" <?php selected($pick, 'fixed'); ?>>One title on every post</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Title when set to one</th>
+                    <td>
+                        <select name="rigmatch_fixed">
+                            <?php foreach (rigmatch_titles() as $id => $label) : ?>
+                                <option value="<?php echo esc_attr($id); ?>" <?php selected($fixed, $id); ?>><?php echo esc_html($label); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </td>
+                </tr>
+            </table>
+            <?php submit_button(); ?>
+        </form>
+        <p>Other site builders can paste this once in the footer code setting. It looks for the article and uses the page title.</p>
+        <p><code>&lt;script src="https://favoureffiong.github.io/rigmatch/embed.js" data-auto="article"&gt;&lt;/script&gt;</code></p>
+    </div>
+    <?php
+}
+
+function rigmatch_settings_menu() {
+    add_options_page('RigMatch', 'RigMatch', 'manage_options', 'rigmatch', 'rigmatch_settings_page');
+}
+add_action('admin_menu', 'rigmatch_settings_menu');

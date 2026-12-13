@@ -10,8 +10,9 @@
     }
   }
 
-  function pageOrigin(script) {
-    return new URL(script.src, document.baseURI).origin;
+  function pageText() {
+    var heading = document.querySelector('h1');
+    return ((document.title || '') + ' ' + (heading ? heading.textContent : '')).replace(/\s+/g, ' ').trim().slice(0, 180);
   }
 
   function frameUrl(script) {
@@ -19,8 +20,14 @@
     var params = new URLSearchParams();
     var ids = (script.getAttribute('data-ids') || '').trim().slice(0, 400);
     var id = (script.getAttribute('data-id') || '').trim().slice(0, 40);
+    var text = (script.getAttribute('data-text') || '').trim().slice(0, 180);
+    var pick = script.getAttribute('data-pick') || 'title';
     if (ids) params.set('ids', ids);
     else if (id) params.set('id', id);
+    else if (pick !== 'search') {
+      if (!text && script.getAttribute('data-auto')) text = pageText();
+      if (text) params.set('text', text);
+    }
     try {
       var parent = new URL(window.location.href);
       if (parent.protocol === 'https:' || parent.protocol === 'http:') params.set('parent', parent.origin);
@@ -30,16 +37,13 @@
     return new URL('embed.html' + (params.toString() ? '?' + params.toString() : ''), base).href;
   }
 
-  function mount(script) {
-    if (!embedScript(script) || script.getAttribute(FLAG) === '1') return;
-    script.setAttribute(FLAG, '1');
-    var origin = pageOrigin(script);
-    var iframe = document.createElement('iframe');
-    iframe.src = frameUrl(script);
-    iframe.title = 'RigMatch compatibility';
-    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms');
-    iframe.referrerPolicy = 'no-referrer';
-    iframe.style.cssText = 'width:100%;max-width:100%;height:420px;border:0;display:block;color-scheme:dark;background:#12140f;';
+  function articleRoot() {
+    return document.querySelector('article')
+      || document.querySelector('.entry-content, .post-content, .gh-content, .post-body, .blog-post, [itemprop="articleBody"]')
+      || document.querySelector('main');
+  }
+
+  function listen(iframe, origin) {
     window.addEventListener('message', function (event) {
       if (event.origin !== origin) return;
       if (event.source !== iframe.contentWindow) return;
@@ -49,7 +53,46 @@
       if (!Number.isFinite(height) || height < 120 || height > 4000) return;
       iframe.style.height = Math.ceil(height) + 'px';
     });
-    script.insertAdjacentElement('afterend', iframe);
+  }
+
+  function makeFrame(script) {
+    var iframe = document.createElement('iframe');
+    iframe.src = frameUrl(script);
+    iframe.title = 'RigMatch compatibility';
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms');
+    iframe.referrerPolicy = 'no-referrer';
+    iframe.style.cssText = 'width:100%;max-width:100%;height:420px;border:0;display:block;color-scheme:dark;background:#12140f;';
+    listen(iframe, new URL(script.src, document.baseURI).origin);
+    return iframe;
+  }
+
+  function specificCardExists() {
+    var nodes = document.getElementsByTagName('script');
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      if (!embedScript(node) || node.getAttribute('data-auto')) continue;
+      if (node.getAttribute('data-id') || node.getAttribute('data-ids') || node.getAttribute('data-text')) return true;
+    }
+    return false;
+  }
+
+  function mount(script) {
+    if (!embedScript(script) || script.getAttribute(FLAG) === '1') return;
+    if (script.getAttribute('data-auto')) {
+      if (specificCardExists() || document.querySelector('[data-rigmatch-auto-card]')) {
+        script.setAttribute(FLAG, '1');
+        return;
+      }
+      var root = articleRoot();
+      if (!root) return;
+      script.setAttribute(FLAG, '1');
+      var iframe = makeFrame(script);
+      iframe.setAttribute('data-rigmatch-auto-card', '1');
+      root.appendChild(iframe);
+      return;
+    }
+    script.setAttribute(FLAG, '1');
+    script.insertAdjacentElement('afterend', makeFrame(script));
   }
 
   function scan() {

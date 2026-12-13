@@ -3,7 +3,7 @@ Contributors: rigmatch
 Tags: compatibility, games, hardware
 Requires at least: 6.0
 Tested up to: 6.7
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: MIT
 
 Show a RigMatch compatibility card in a post. The check runs in the visitor's browser.
@@ -17,6 +17,12 @@ Several titles: `[rigmatch ids="cyberpunk,valorant"]`.
 A search card: `[rigmatch]`.
 
 The card does not send the visitor's hardware to your site. A full PC read is the RigMatch Windows app.
+
+== Automatic ==
+
+Settings, RigMatch. Automatic cards are on for posts. The card matches the post title when it names a catalogue title, and shows a search when it does not. Turn it off, limit it to pages, or pin one title there.
+
+A post that already has a RigMatch card is not given a second one.
 
 == Installation ==
 

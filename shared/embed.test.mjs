@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import catalog from '../data/catalog/index.mjs';
 import { interpretBrowser } from './hardware.mjs';
 import { evaluate } from './compat.mjs';
-import { EMBED_ID_LIMIT, resolveEmbedIds, searchCatalog } from './embed.mjs';
+import { EMBED_ID_LIMIT, matchCatalogTitle, resolveEmbedIds, searchCatalog } from './embed.mjs';
 
 const scores = JSON.parse(readFileSync(new URL('../data/scores.json', import.meta.url), 'utf8'));
 
@@ -53,5 +53,11 @@ const typed = {
   chassis: 'unknown',
 };
 assert.equal(evaluate(typed, catalog.find((item) => item.id === 'vscode')).status, 'great');
+
+assert.equal(matchCatalogTitle(catalog, 'Can your PC run Cyberpunk 2077').id, 'cyberpunk');
+assert.equal(matchCatalogTitle(catalog, 'League of Legends settings guide').id, 'league');
+assert.equal(matchCatalogTitle(catalog, 'A look at lol this season').id, 'league');
+assert.equal(matchCatalogTitle(catalog, 'Hello from the blog'), null);
+assert.equal(matchCatalogTitle(catalog, ''), null);
 
 console.log('embed tests passed');

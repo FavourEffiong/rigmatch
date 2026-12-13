@@ -5,7 +5,7 @@ import scores from '../data/scores.json';
 import appVersion from '../shared/app-version.json';
 import { interpretBrowser } from '../shared/hardware.mjs';
 import { STATUS_LABEL, evaluate } from '../shared/compat.mjs';
-import { resolveEmbedIds, searchCatalog } from '../shared/embed.mjs';
+import { matchCatalogTitle, resolveEmbedIds, searchCatalog } from '../shared/embed.mjs';
 import './embed.css';
 
 const PROFILE_KEY = 'rigmatch-embed-profile';
@@ -142,10 +142,13 @@ function TitleCard({ title, profile }) {
 
 function EmbedApp() {
   const query = useMemo(() => new URLSearchParams(window.location.search), []);
-  const resolved = useMemo(
-    () => resolveEmbedIds({ id: query.get('id'), ids: query.get('ids') }, catalog),
-    [query],
-  );
+  const resolved = useMemo(() => {
+    const pickedIds = resolveEmbedIds({ id: query.get('id'), ids: query.get('ids') }, catalog);
+    if (pickedIds.mode !== 'search') return pickedIds;
+    const matched = matchCatalogTitle(catalog, query.get('text') || '');
+    if (!matched) return pickedIds;
+    return { mode: 'one', titles: [matched], missing: [], rejected: [], dropped: [] };
+  }, [query]);
   const [picked, setPicked] = useState(null);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);

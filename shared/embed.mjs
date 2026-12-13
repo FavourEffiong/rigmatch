@@ -41,6 +41,30 @@ export function resolveEmbedIds(input, catalog, limit = EMBED_ID_LIMIT) {
   return { mode, titles, missing, rejected, dropped };
 }
 
+function mentioned(haystack, phrase) {
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:[^a-z0-9]|$)`, 'i').test(haystack);
+}
+
+export function matchCatalogTitle(catalog, text) {
+  const haystack = String(text || '').toLowerCase();
+  if (!haystack.trim()) return null;
+  let best = null;
+  let bestLength = 0;
+  for (const item of catalog || []) {
+    const phrases = [item.name, ...(item.aliases || [])]
+      .map((phrase) => String(phrase || '').toLowerCase().trim())
+      .filter((phrase) => phrase.length >= 3);
+    for (const phrase of phrases) {
+      if (phrase.length <= bestLength) continue;
+      if (!mentioned(haystack, phrase)) continue;
+      best = item;
+      bestLength = phrase.length;
+    }
+  }
+  return best;
+}
+
 export function searchCatalog(catalog, query, limit = 6) {
   const q = String(query || '').trim().toLowerCase();
   if (!q) return [];

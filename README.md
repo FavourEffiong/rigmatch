@@ -51,6 +51,16 @@ Search, when the page should let the visitor pick a title:
 
 The script inserts an iframe served from GitHub Pages. The iframe only reports its height to the parent. A full hardware read is still the Windows installer named in `shared/app-version.json`.
 
+To put a card on posts without editing each one, add the script once in the site footer (Ghost code injection, Webflow custom code, Squarespace code injection, Shopify theme, or any footer setting):
+
+```html
+<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-auto="article"></script>
+```
+
+That looks for the article and reads the page title. If the title names a catalogue entry, that card is shown. Otherwise the card is a search. A page that already has its own RigMatch script is left alone. The title is sent only as the iframe address so the card can choose a game. It is not a hardware profile.
+
+WordPress does this from Settings, RigMatch. Automatic cards start on for posts. Match the post title, always show search, or pin one title. Upload a new `integrations/wordpress/rigmatch.zip` to replace the older plugin.
+
 WordPress: zip `integrations/wordpress/rigmatch` and upload it in Plugins. Use the RigMatch block, or `[rigmatch id="cyberpunk"]`, `[rigmatch ids="cyberpunk,valorant"]`, or `[rigmatch]`. The plugin does not scan on the server and does not store a profile.
 
 `npm run build` writes `dist/embed.html` and `dist/embed.js` next to the main site. Publish those with the GitHub Pages build (`VITE_BASE=/rigmatch/`). The Vercel site stays the main page; the embed files are part of the same Vite build, and the loader URL used by partners is the Pages URL above.

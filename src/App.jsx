@@ -543,7 +543,7 @@ export default function App() {
                 <textarea readOnly rows={2} value={'<script src="https://favoureffiong.github.io/rigmatch/embed.js"></script>'} />
               </label>
               <p className="blurb">
-                data-id is a catalogue id such as valorant, premiere, obs, vscode, kicad, or libreoffice. At most 8 ids. WordPress can use the shortcode [rigmatch id="cyberpunk"] instead of the script tag. The card says when a title has not been checked against a publisher page.
+                data-id is a catalogue id such as valorant, premiere, obs, vscode, kicad, or libreoffice. At most 8 ids. For every post, put this once in the site footer: the same script with data-auto="article". It uses the page title when that title names a catalogue entry. WordPress does the same from Settings, RigMatch, without editing each post. The card says when a title has not been checked against a publisher page.
               </p>
             </section>
           )}
