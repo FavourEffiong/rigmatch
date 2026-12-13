@@ -523,6 +523,31 @@ export default function App() {
             <ResultBody result={customResult} />
           </form>
 
+          {!inApp && (
+            <section className="embed-help" aria-label="Put RigMatch on your website">
+              <p className="eyebrow">For reviews and blogs</p>
+              <h2>Put RigMatch on your website</h2>
+              <p className="blurb">
+                Paste one line into a post. The card uses the same catalogue and verdicts as this site. It stays in the visitor’s browser and does not send their hardware to your site. A full read is still the Windows app.
+              </p>
+              <label className="snippet">
+                One title
+                <textarea readOnly rows={2} value={'<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-id="cyberpunk"></script>'} />
+              </label>
+              <label className="snippet">
+                A few titles
+                <textarea readOnly rows={2} value={'<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-ids="cyberpunk,valorant"></script>'} />
+              </label>
+              <label className="snippet">
+                Search
+                <textarea readOnly rows={2} value={'<script src="https://favoureffiong.github.io/rigmatch/embed.js"></script>'} />
+              </label>
+              <p className="blurb">
+                data-id is a catalogue id such as valorant, premiere, obs, vscode, kicad, or libreoffice. At most 8 ids. WordPress can use the shortcode [rigmatch id="cyberpunk"] instead of the script tag. The card says when a title has not been checked against a publisher page.
+              </p>
+            </section>
+          )}
+
           <p className="footnote">
             Verdicts follow the minimum and recommended tiers stored for each title. A title marked "Not cited" has not been checked against a publisher page. Low settings can still open some games that land below the line, and ray tracing sits above most recommended GPUs.
           </p>

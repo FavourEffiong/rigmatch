@@ -25,6 +25,36 @@ The installed app checks `https://favoureffiong.github.io/rigmatch/app-version.j
 
 On a machine with this repo, `npm run app` opens a local window at http://127.0.0.1:8788/ without going through the installer.
 
+## Put a card on another site
+
+A review, blog, or other page can show a RigMatch verdict without hosting the scanner. The card runs in the visitor's browser. It uses the same catalogue and `evaluate()` as this app. It does not post the hardware profile to the parent page, and it does not call `/api/scan`.
+
+Single title:
+
+```html
+<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-id="cyberpunk"></script>
+```
+
+Several titles, at most 8:
+
+```html
+<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-ids="cyberpunk,valorant"></script>
+```
+
+Search, when the page should let the visitor pick a title:
+
+```html
+<script src="https://favoureffiong.github.io/rigmatch/embed.js"></script>
+```
+
+`data-id` is a catalogue id (`valorant`, `premiere`, `obs`, `vscode`, `kicad`, `libreoffice`, and the rest under `data/catalog/`). The card links the publisher page when that title is checked. It says "Not cited" when it is not. Partners cannot submit their own requirement numbers.
+
+The script inserts an iframe served from GitHub Pages. The iframe only reports its height to the parent. A full hardware read is still the Windows installer named in `shared/app-version.json`.
+
+WordPress: zip `integrations/wordpress/rigmatch` and upload it in Plugins. Use the RigMatch block, or `[rigmatch id="cyberpunk"]`, `[rigmatch ids="cyberpunk,valorant"]`, or `[rigmatch]`. The plugin does not scan on the server and does not store a profile.
+
+`npm run build` writes `dist/embed.html` and `dist/embed.js` next to the main site. Publish those with the GitHub Pages build (`VITE_BASE=/rigmatch/`). The Vercel site stays the main page; the embed files are part of the same Vite build, and the loader URL used by partners is the Pages URL above.
+
 ## Run the dev page on this PC
 
 ```powershell
@@ -83,6 +113,11 @@ server/index.mjs       Local API on 127.0.0.1:8787
 server/desktop.mjs     Windows app: page plus scan on 127.0.0.1:8788
 server/dev.mjs         Starts the API and Vite together
 scripts/pack-windows.mjs  Builds release/RigMatch-windows.zip
+public/embed.js        Loader a partner page includes
+embed.html             Iframe page for one card
+src/embed.jsx          Card UI, reuses evaluate()
+shared/embed.mjs       Id checks for the card
+integrations/wordpress/rigmatch  WordPress block and shortcode
 shared/hardware.mjs    Turns a raw scan or browser hints into a profile
 shared/compat.mjs      Compares a profile with a title
 shared/compat.test.mjs Tests for matching and verdicts

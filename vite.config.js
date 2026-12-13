@@ -21,6 +21,14 @@ function publishAppVersion() {
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
   plugins: [react(), publishAppVersion()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve('index.html'),
+        embed: path.resolve('embed.html'),
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {
