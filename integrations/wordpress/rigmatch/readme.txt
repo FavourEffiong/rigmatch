@@ -3,7 +3,7 @@ Contributors: rigmatch
 Tags: compatibility, games, hardware
 Requires at least: 6.0
 Tested up to: 6.7
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: MIT
 
 Show a RigMatch compatibility card in a post. The check runs in the visitor's browser.
@@ -20,7 +20,7 @@ The card does not send the visitor's hardware to your site. A full PC read is th
 
 == Automatic ==
 
-Settings, RigMatch. Automatic cards are on for posts. The card matches the post title when it names a catalogue title, and shows a search when it does not. Turn it off, limit it to pages, or pin one title there.
+Upload the zip from the RigMatch site, then activate the plugin. Automatic cards turn on for posts. Settings, RigMatch sets the card for those posts and for cards you place by hand: dark or light, accent, full or compact, and start or end of the post. The card matches the post title when it names a catalogue title, and shows a search when it does not.
 
 A post that already has a RigMatch card is not given a second one.
 

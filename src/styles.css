@@ -74,6 +74,12 @@ a.scan { display: inline-block; text-align: center; text-decoration: none; }
 .scan:disabled { opacity: 0.7; cursor: progress; }
 .embed-help { margin: 28px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
 .snippet { display: grid; gap: 6px; margin: 12px 0; font-size: 14px; color: var(--muted); }
+.embed-actions { justify-content: flex-start; margin: 16px 0; }
+.install-steps { margin: 0 0 16px; padding-left: 18px; color: var(--muted); line-height: 1.5; }
+.look { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 14px; }
+.look label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.look select { background: #171b13; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.preview-frame { width: 100%; height: 460px; border: 0; border-radius: 16px; background: #12140f; }
 .snippet textarea {
   width: 100%;
   border: 1px solid var(--line);

@@ -181,6 +181,18 @@ function ResultBody({ result }) {
   );
 }
 
+function embedSnippet(look) {
+  const attrs = ['src="https://favoureffiong.github.io/rigmatch/embed.js"'];
+  if (look.mode === 'one') attrs.push('data-id="cyberpunk"');
+  if (look.mode === 'few') attrs.push('data-ids="cyberpunk,valorant"');
+  if (look.mode === 'auto') attrs.push('data-auto="article"');
+  if (look.mode === 'auto' && look.place === 'start') attrs.push('data-place="start"');
+  attrs.push(`data-theme="${look.theme}"`);
+  attrs.push(`data-tone="${look.tone}"`);
+  attrs.push(`data-detail="${look.detail}"`);
+  return `<script ${attrs.join(' ')}></script>`;
+}
+
 export default function App() {
   const [profile, setProfile] = useState(readSavedProfile);
   const [scanning, setScanning] = useState(true);
@@ -196,6 +208,7 @@ export default function App() {
     free: 100,
     os: 11,
   });
+  const [look, setLook] = useState({ theme: 'dark', tone: 'lime', detail: 'full', place: 'end', mode: 'auto' });
   const [custom, setCustom] = useState({
     name: '',
     cpu: 52,
@@ -524,26 +537,75 @@ export default function App() {
           </form>
 
           {!inApp && (
-            <section className="embed-help" aria-label="Put RigMatch on your website">
-              <p className="eyebrow">For reviews and blogs</p>
+            <section className="embed-help" id="embed" aria-label="Put RigMatch on your website">
+              <p className="mark">For reviews and blogs</p>
               <h2>Put RigMatch on your website</h2>
-              <p className="blurb">
-                Paste one line into a post. The card uses the same catalogue and verdicts as this site. It stays in the visitor’s browser and does not send their hardware to your site. A full read is still the Windows app.
+              <p className="lede">
+                Download the WordPress plugin and upload it once. Cards turn on for posts by themselves. The same settings change how a card looks, whether WordPress adds it or you paste it into one post.
               </p>
+              <p className="actions embed-actions">
+                <a className="scan" href={`${import.meta.env.BASE_URL}rigmatch-wordpress.zip`}>Download the WordPress plugin</a>
+              </p>
+              <ol className="install-steps">
+                <li>In WordPress open Plugins, Add New, Upload Plugin, and choose that zip.</li>
+                <li>Activate it. Every post gets a card. A title that names a catalogue game shows that game. Other posts show search.</li>
+                <li>Open Settings, RigMatch to change the colour, the compact or full card, and whether automatic cards sit at the start or the end. Cards you place with the block or the shortcode use that same look.</li>
+              </ol>
+              <div className="look">
+                <label>
+                  Where it goes
+                  <select value={look.mode} onChange={(event) => setLook({ ...look, mode: event.target.value })}>
+                    <option value="auto">Every post, from one footer script</option>
+                    <option value="one">One title in a post</option>
+                    <option value="few">A few titles in a post</option>
+                    <option value="search">Search in a post</option>
+                  </select>
+                </label>
+                {look.mode === 'auto' && (
+                  <label>
+                    Position
+                    <select value={look.place} onChange={(event) => setLook({ ...look, place: event.target.value })}>
+                      <option value="end">End of the article</option>
+                      <option value="start">Start of the article</option>
+                    </select>
+                  </label>
+                )}
+                <label>
+                  Card
+                  <select value={look.detail} onChange={(event) => setLook({ ...look, detail: event.target.value })}>
+                    <option value="full">Full, with the requirement lines</option>
+                    <option value="compact">Compact, status and summary</option>
+                  </select>
+                </label>
+                <label>
+                  Background
+                  <select value={look.theme} onChange={(event) => setLook({ ...look, theme: event.target.value })}>
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select>
+                </label>
+                <label>
+                  Accent
+                  <select value={look.tone} onChange={(event) => setLook({ ...look, tone: event.target.value })}>
+                    <option value="lime">Lime</option>
+                    <option value="blue">Blue</option>
+                    <option value="amber">Amber</option>
+                    <option value="rose">Rose</option>
+                  </select>
+                </label>
+              </div>
+              <iframe
+                className="preview-frame"
+                title="RigMatch card preview"
+                style={{ height: look.detail === 'compact' ? 280 : 460 }}
+                src={`${import.meta.env.BASE_URL}embed.html?id=cyberpunk&theme=${look.theme}&tone=${look.tone}&detail=${look.detail}`}
+              />
               <label className="snippet">
-                One title
-                <textarea readOnly rows={2} value={'<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-id="cyberpunk"></script>'} />
+                Script for this look
+                <textarea readOnly rows={3} value={embedSnippet(look)} />
               </label>
-              <label className="snippet">
-                A few titles
-                <textarea readOnly rows={2} value={'<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-ids="cyberpunk,valorant"></script>'} />
-              </label>
-              <label className="snippet">
-                Search
-                <textarea readOnly rows={2} value={'<script src="https://favoureffiong.github.io/rigmatch/embed.js"></script>'} />
-              </label>
-              <p className="blurb">
-                data-id is a catalogue id such as valorant, premiere, obs, vscode, kicad, or libreoffice. At most 8 ids. For every post, put this once in the site footer: the same script with data-auto="article". It uses the page title when that title names a catalogue entry. WordPress does the same from Settings, RigMatch, without editing each post. The card says when a title has not been checked against a publisher page.
+              <p className="lede">
+                Paste that script into a post, or once in the site footer when every post is selected. Catalogue ids include valorant, premiere, obs, vscode, kicad, and libreoffice. At most 8 ids. The card says when a title has not been checked against a publisher page.
               </p>
             </section>
           )}

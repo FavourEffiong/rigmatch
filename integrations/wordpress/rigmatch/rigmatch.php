@@ -2,7 +2,7 @@
 /**
  * Plugin Name: RigMatch
  * Description: Show a RigMatch compatibility card in a post. The check runs in the visitor's browser.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Author: RigMatch
  * License: MIT
  */
@@ -61,25 +61,62 @@ function rigmatch_clean_ids($value) {
     return implode(',', $parts);
 }
 
-function rigmatch_markup($id, $ids) {
-    $src = 'https://favoureffiong.github.io/rigmatch/embed.js';
+function rigmatch_choice($value, $allowed, $fallback) {
+    return in_array($value, $allowed, true) ? $value : $fallback;
+}
+
+function rigmatch_look($overrides = array()) {
+    $theme = rigmatch_choice(get_option('rigmatch_theme', 'dark'), array('dark', 'light'), 'dark');
+    $tone = rigmatch_choice(get_option('rigmatch_tone', 'lime'), array('lime', 'blue', 'amber', 'rose'), 'lime');
+    $detail = rigmatch_choice(get_option('rigmatch_detail', 'full'), array('full', 'compact'), 'full');
+    if (!empty($overrides['theme'])) {
+        $theme = rigmatch_choice($overrides['theme'], array('dark', 'light'), $theme);
+    }
+    if (!empty($overrides['tone'])) {
+        $tone = rigmatch_choice($overrides['tone'], array('lime', 'blue', 'amber', 'rose'), $tone);
+    }
+    if (!empty($overrides['detail'])) {
+        $detail = rigmatch_choice($overrides['detail'], array('full', 'compact'), $detail);
+    }
+    return array(
+        'data-theme' => $theme,
+        'data-tone' => $tone,
+        'data-detail' => $detail,
+    );
+}
+
+function rigmatch_script($attrs) {
+    $html = '<script src="' . esc_url('https://favoureffiong.github.io/rigmatch/embed.js') . '"';
+    foreach ($attrs as $name => $value) {
+        if ($value === '' || $value === null) {
+            continue;
+        }
+        $html .= ' ' . $name . '="' . esc_attr($value) . '"';
+    }
+    return $html . '></script>';
+}
+
+function rigmatch_markup($id, $ids, $overrides = array()) {
+    $attrs = rigmatch_look($overrides);
     $ids = rigmatch_clean_ids($ids);
     $id = rigmatch_clean_id($id);
     if ($ids !== '') {
-        return '<script src="' . esc_url($src) . '" data-ids="' . esc_attr($ids) . '"></script>';
+        $attrs['data-ids'] = $ids;
+    } elseif ($id !== '') {
+        $attrs['data-id'] = $id;
     }
-    if ($id !== '') {
-        return '<script src="' . esc_url($src) . '" data-id="' . esc_attr($id) . '"></script>';
-    }
-    return '<script src="' . esc_url($src) . '"></script>';
+    return rigmatch_script($attrs);
 }
 
 function rigmatch_shortcode($atts) {
     $atts = shortcode_atts(array(
         'id' => '',
         'ids' => '',
+        'theme' => '',
+        'tone' => '',
+        'detail' => '',
     ), $atts, 'rigmatch');
-    return rigmatch_markup($atts['id'], $atts['ids']);
+    return rigmatch_markup($atts['id'], $atts['ids'], $atts);
 }
 add_shortcode('rigmatch', 'rigmatch_shortcode');
 
@@ -100,7 +137,7 @@ function rigmatch_register_block() {
         'rigmatch-block',
         plugins_url('block.js', __FILE__),
         array('wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor'),
-        '0.3.0',
+        '0.4.0',
         false
     );
     wp_add_inline_script(
@@ -135,15 +172,20 @@ function rigmatch_append_card($content) {
         return $content;
     }
     $pick = get_option('rigmatch_pick', 'title');
+    $place = get_option('rigmatch_place', 'end') === 'start' ? 'start' : 'end';
     if ($pick === 'fixed') {
-        return $content . rigmatch_markup(get_option('rigmatch_fixed', ''), '');
+        $card = rigmatch_markup(get_option('rigmatch_fixed', ''), '');
+    } elseif ($pick === 'search') {
+        $card = rigmatch_markup('', '');
+    } else {
+        $attrs = rigmatch_look();
+        $attrs['data-text'] = wp_strip_all_tags(get_the_title());
+        $card = rigmatch_script($attrs);
     }
-    if ($pick === 'search') {
-        return $content . rigmatch_markup('', '');
+    if ($place === 'start') {
+        return $card . $content;
     }
-    $src = 'https://favoureffiong.github.io/rigmatch/embed.js';
-    $title = wp_strip_all_tags(get_the_title());
-    return $content . '<script src="' . esc_url($src) . '" data-text="' . esc_attr($title) . '"></script>';
+    return $content . $card;
 }
 add_filter('the_content', 'rigmatch_append_card', 20);
 
@@ -159,11 +201,31 @@ function rigmatch_sanitize_pick($value) {
     return in_array($value, array('title', 'search', 'fixed'), true) ? $value : 'title';
 }
 
+function rigmatch_sanitize_theme($value) {
+    return rigmatch_choice($value, array('dark', 'light'), 'dark');
+}
+
+function rigmatch_sanitize_tone($value) {
+    return rigmatch_choice($value, array('lime', 'blue', 'amber', 'rose'), 'lime');
+}
+
+function rigmatch_sanitize_detail($value) {
+    return rigmatch_choice($value, array('full', 'compact'), 'full');
+}
+
+function rigmatch_sanitize_place($value) {
+    return $value === 'start' ? 'start' : 'end';
+}
+
 function rigmatch_register_settings() {
     register_setting('rigmatch', 'rigmatch_auto', array('sanitize_callback' => 'rigmatch_sanitize_flag', 'default' => '1'));
     register_setting('rigmatch', 'rigmatch_where', array('sanitize_callback' => 'rigmatch_sanitize_where', 'default' => 'posts'));
     register_setting('rigmatch', 'rigmatch_pick', array('sanitize_callback' => 'rigmatch_sanitize_pick', 'default' => 'title'));
     register_setting('rigmatch', 'rigmatch_fixed', array('sanitize_callback' => 'rigmatch_clean_id', 'default' => 'cyberpunk'));
+    register_setting('rigmatch', 'rigmatch_theme', array('sanitize_callback' => 'rigmatch_sanitize_theme', 'default' => 'dark'));
+    register_setting('rigmatch', 'rigmatch_tone', array('sanitize_callback' => 'rigmatch_sanitize_tone', 'default' => 'lime'));
+    register_setting('rigmatch', 'rigmatch_detail', array('sanitize_callback' => 'rigmatch_sanitize_detail', 'default' => 'full'));
+    register_setting('rigmatch', 'rigmatch_place', array('sanitize_callback' => 'rigmatch_sanitize_place', 'default' => 'end'));
 }
 add_action('admin_init', 'rigmatch_register_settings');
 
@@ -175,10 +237,14 @@ function rigmatch_settings_page() {
     $where = get_option('rigmatch_where', 'posts');
     $pick = get_option('rigmatch_pick', 'title');
     $fixed = get_option('rigmatch_fixed', 'cyberpunk');
+    $theme = get_option('rigmatch_theme', 'dark');
+    $tone = get_option('rigmatch_tone', 'lime');
+    $detail = get_option('rigmatch_detail', 'full');
+    $place = get_option('rigmatch_place', 'end');
     ?>
     <div class="wrap">
         <h1>RigMatch</h1>
-        <p>When this is on, every matching post gets a card at the end. The check still runs in the visitor's browser. A post that already contains a RigMatch card is left alone.</p>
+        <p>Automatic cards are on after you activate the plugin. This page also sets the look for cards you add with the block or the shortcode. The check still runs in the visitor's browser. A post that already contains a RigMatch card is left alone.</p>
         <form action="options.php" method="post">
             <?php settings_fields('rigmatch'); ?>
             <table class="form-table">
@@ -206,6 +272,44 @@ function rigmatch_settings_page() {
                             <option value="title" <?php selected($pick, 'title'); ?>>Match the post title, otherwise a search</option>
                             <option value="search" <?php selected($pick, 'search'); ?>>Search on every post</option>
                             <option value="fixed" <?php selected($pick, 'fixed'); ?>>One title on every post</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Automatic position</th>
+                    <td>
+                        <select name="rigmatch_place">
+                            <option value="end" <?php selected($place, 'end'); ?>>End of the post</option>
+                            <option value="start" <?php selected($place, 'start'); ?>>Start of the post</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Card</th>
+                    <td>
+                        <select name="rigmatch_detail">
+                            <option value="full" <?php selected($detail, 'full'); ?>>Full, with the requirement lines</option>
+                            <option value="compact" <?php selected($detail, 'compact'); ?>>Compact, status and summary</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Background</th>
+                    <td>
+                        <select name="rigmatch_theme">
+                            <option value="dark" <?php selected($theme, 'dark'); ?>>Dark</option>
+                            <option value="light" <?php selected($theme, 'light'); ?>>Light</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Accent</th>
+                    <td>
+                        <select name="rigmatch_tone">
+                            <option value="lime" <?php selected($tone, 'lime'); ?>>Lime</option>
+                            <option value="blue" <?php selected($tone, 'blue'); ?>>Blue</option>
+                            <option value="amber" <?php selected($tone, 'amber'); ?>>Amber</option>
+                            <option value="rose" <?php selected($tone, 'rose'); ?>>Rose</option>
                         </select>
                     </td>
                 </tr>

@@ -17,6 +17,31 @@
 
 * { box-sizing: border-box; }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f3ea;
+  --card: #fffdf8;
+  --ink: #1c2116;
+  --muted: #5c584e;
+  --line: rgba(28, 33, 22, 0.12);
+  --good: #3d6b12;
+  --ok: #8a5a10;
+  --bad: #9a3412;
+}
+
+:root[data-tone="blue"] { --accent: #7eb6e0; --accent-ink: #102033; }
+:root[data-tone="amber"] { --accent: #e2b84a; --accent-ink: #2a2108; }
+:root[data-tone="rose"] { --accent: #e08b74; --accent-ink: #2a120c; }
+:root[data-theme="light"][data-tone="lime"] { --accent: #6d8a12; --accent-ink: #f7fbe4; }
+:root[data-theme="light"][data-tone="blue"] { --accent: #1d5f93; --accent-ink: #f3f8fc; }
+:root[data-theme="light"][data-tone="amber"] { --accent: #8a5a10; --accent-ink: #fff8e8; }
+:root[data-theme="light"][data-tone="rose"] { --accent: #9a3412; --accent-ink: #fff4f0; }
+
+:root[data-detail="compact"] .rows,
+:root[data-detail="compact"] .blurb,
+:root[data-detail="compact"] .cite,
+:root[data-detail="compact"] .tally { display: none; }
+
 body { margin: 0; background: var(--bg); }
 
 button, input, select { font: inherit; color: inherit; }
@@ -73,7 +98,7 @@ label { display: grid; gap: 4px; font-size: 13px; }
 input, select {
   width: 100%;
   border: 1px solid var(--line);
-  background: #171b13;
+  background: var(--bg);
   border-radius: 10px;
   padding: 8px 10px;
 }

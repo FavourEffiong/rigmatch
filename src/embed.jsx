@@ -8,6 +8,14 @@ import { STATUS_LABEL, evaluate } from '../shared/compat.mjs';
 import { matchCatalogTitle, resolveEmbedIds, searchCatalog } from '../shared/embed.mjs';
 import './embed.css';
 
+const lookQuery = new URLSearchParams(window.location.search);
+const lookTheme = lookQuery.get('theme') === 'light' ? 'light' : 'dark';
+const lookTone = ['lime', 'blue', 'amber', 'rose'].includes(lookQuery.get('tone')) ? lookQuery.get('tone') : 'lime';
+const lookDetail = lookQuery.get('detail') === 'compact' ? 'compact' : 'full';
+document.documentElement.dataset.theme = lookTheme;
+document.documentElement.dataset.tone = lookTone;
+document.documentElement.dataset.detail = lookDetail;
+
 const PROFILE_KEY = 'rigmatch-embed-profile';
 const CATEGORY = {
   game: 'Game',

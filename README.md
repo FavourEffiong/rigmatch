@@ -51,17 +51,17 @@ Search, when the page should let the visitor pick a title:
 
 The script inserts an iframe served from GitHub Pages. The iframe only reports its height to the parent. A full hardware read is still the Windows installer named in `shared/app-version.json`.
 
-To put a card on posts without editing each one, add the script once in the site footer (Ghost code injection, Webflow custom code, Squarespace code injection, Shopify theme, or any footer setting):
+Download the WordPress plugin from https://favoureffiong.github.io/rigmatch/rigmatch-wordpress.zip . In WordPress open Plugins, Add New, Upload Plugin, choose the zip, and activate. Cards turn on for posts. Settings, RigMatch changes the look for those automatic cards and for the block or shortcode: `data-theme` dark or light, `data-tone` lime, blue, amber, or rose, `data-detail` full or compact, and whether the automatic card sits at the start or the end.
+
+To put a card on posts without editing each one on Ghost, Webflow, Squarespace, Shopify, or any footer box, paste one script. Add `data-theme`, `data-tone`, `data-detail`, and `data-place="start"` when you want those same choices:
 
 ```html
-<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-auto="article"></script>
+<script src="https://favoureffiong.github.io/rigmatch/embed.js" data-auto="article" data-theme="dark" data-tone="lime" data-detail="full"></script>
 ```
 
 That looks for the article and reads the page title. If the title names a catalogue entry, that card is shown. Otherwise the card is a search. A page that already has its own RigMatch script is left alone. The title is sent only as the iframe address so the card can choose a game. It is not a hardware profile.
 
-WordPress does this from Settings, RigMatch. Automatic cards start on for posts. Match the post title, always show search, or pin one title. Upload a new `integrations/wordpress/rigmatch.zip` to replace the older plugin.
-
-WordPress: zip `integrations/wordpress/rigmatch` and upload it in Plugins. Use the RigMatch block, or `[rigmatch id="cyberpunk"]`, `[rigmatch ids="cyberpunk,valorant"]`, or `[rigmatch]`. The plugin does not scan on the server and does not store a profile.
+The plugin does not scan on the server and does not store a profile. A single post can still use `[rigmatch id="cyberpunk" theme="light" detail="compact"]`.
 
 `npm run build` writes `dist/embed.html` and `dist/embed.js` next to the main site. Publish those with the GitHub Pages build (`VITE_BASE=/rigmatch/`). The Vercel site stays the main page; the embed files are part of the same Vite build, and the loader URL used by partners is the Pages URL above.
 
