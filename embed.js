@@ -22,12 +22,19 @@
     var id = (script.getAttribute('data-id') || '').trim().slice(0, 40);
     var text = (script.getAttribute('data-text') || '').trim().slice(0, 180);
     var pick = script.getAttribute('data-pick') || 'title';
+    var theme = script.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    var tone = script.getAttribute('data-tone') || 'lime';
+    var detail = script.getAttribute('data-detail') === 'compact' ? 'compact' : 'full';
+    if (['lime', 'blue', 'amber', 'rose'].indexOf(tone) < 0) tone = 'lime';
     if (ids) params.set('ids', ids);
     else if (id) params.set('id', id);
     else if (pick !== 'search') {
       if (!text && script.getAttribute('data-auto')) text = pageText();
       if (text) params.set('text', text);
     }
+    params.set('theme', theme);
+    params.set('tone', tone);
+    params.set('detail', detail);
     try {
       var parent = new URL(window.location.href);
       if (parent.protocol === 'https:' || parent.protocol === 'http:') params.set('parent', parent.origin);
@@ -61,7 +68,8 @@
     iframe.title = 'RigMatch compatibility';
     iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms');
     iframe.referrerPolicy = 'no-referrer';
-    iframe.style.cssText = 'width:100%;max-width:100%;height:420px;border:0;display:block;color-scheme:dark;background:#12140f;';
+    var light = script.getAttribute('data-theme') === 'light';
+    iframe.style.cssText = 'width:100%;max-width:100%;height:420px;border:0;display:block;color-scheme:' + (light ? 'light' : 'dark') + ';background:' + (light ? '#f6f3ea' : '#12140f') + ';';
     listen(iframe, new URL(script.src, document.baseURI).origin);
     return iframe;
   }
@@ -88,7 +96,8 @@
       script.setAttribute(FLAG, '1');
       var iframe = makeFrame(script);
       iframe.setAttribute('data-rigmatch-auto-card', '1');
-      root.appendChild(iframe);
+      if (script.getAttribute('data-place') === 'start' && root.firstChild) root.insertBefore(iframe, root.firstChild);
+      else root.appendChild(iframe);
       return;
     }
     script.setAttribute(FLAG, '1');
