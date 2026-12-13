@@ -145,7 +145,7 @@ export function steamTitle(appid, data, scores, retrieved) {
   return {
     id: `steam-${appid}`,
     appid: Number(appid),
-    name: data?.name || `Steam ${appid}`,
+    name: data?.name || `Store title ${appid}`,
     version: '',
     edition: '',
     category: kind,
@@ -156,7 +156,7 @@ export function steamTitle(appid, data, scores, retrieved) {
       retrieved,
     },
     aliases: [],
-    note: minimum.notes || recommended.notes || (minimumHtml ? '' : 'Steam did not publish PC requirements for this item.'),
+    note: minimum.notes || recommended.notes || (minimumHtml ? '' : 'The store page did not publish PC requirements for this item.'),
     logo: data?.header_image || data?.capsule_image || '',
     tiers: [minimum, recommended],
   };
@@ -175,8 +175,49 @@ async function steamGet(url) {
     headers: { Accept: 'application/json', 'User-Agent': 'RigMatch' },
     signal: AbortSignal.timeout(12000),
   });
-  if (!response.ok) throw new Error('Steam did not answer.');
+  if (!response.ok) throw new Error('The store did not answer.');
   return response.json();
+}
+
+export function foldName(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export function matchRank(name, query) {
+  const title = foldName(name);
+  const q = foldName(query);
+  if (!q || !title) return 5;
+  if (title === q) return 0;
+  if (title.startsWith(`${q} `) || title.startsWith(q)) return 1;
+  const index = title.split(' ').findIndex((word) => word.startsWith(q));
+  if (index === 0) return 1;
+  if (index > 0) return 2;
+  if (title.includes(q)) return 3;
+  return 4;
+}
+
+const SOURCE_ORDER = { catalogue: 0, steam: 1, gog: 2, microsoft: 3 };
+
+export function mergeLibraryHits(query, groups) {
+  const seen = new Map();
+  for (const hit of groups.flat()) {
+    const key = foldName(hit.name);
+    if (!key) continue;
+    const previous = seen.get(key);
+    if (!previous || SOURCE_ORDER[hit.kind] < SOURCE_ORDER[previous.kind]) seen.set(key, hit);
+  }
+  return [...seen.values()]
+    .filter((hit) => matchRank(hit.name, query) <= 3)
+    .sort((left, right) => {
+      const gap = matchRank(left.name, query) - matchRank(right.name, query);
+      if (gap) return gap;
+      const place = foldName(left.name).indexOf(foldName(query)) - foldName(right.name).indexOf(foldName(query));
+      if (place) return place;
+      const length = left.name.length - right.name.length;
+      if (length) return length;
+      return left.name.localeCompare(right.name);
+    })
+    .slice(0, 24);
 }
 
 function catalogueHits(catalog, query) {
@@ -187,48 +228,288 @@ function catalogueHits(catalog, query) {
       const haystack = `${item.name} ${item.blurb || ''} ${aliases}`.toLowerCase();
       return haystack.includes(q);
     })
-    .slice(0, 8)
+    .slice(0, 24)
     .map((item) => ({
       id: item.id,
       appid: null,
       name: item.name,
       logo: itemLogo(item),
       origin: 'catalogue',
+      kind: 'catalogue',
       category: item.category,
     }));
+}
+
+function rowText(rows, id, slot) {
+  return rows.find((row) => row.id === id)?.[slot] || '';
+}
+
+function tierFromFields(fields, id, label, scores) {
+  const cpu = scoreChip(fields.processor, scores.cpus, lookupCpu);
+  const gpu = scoreChip(fields.graphics, scores.gpus, lookup);
+  const notes = [];
+  if (cpu.missed.length) notes.push(`No class score for ${cpu.missed.join(' or ')}.`);
+  if (gpu.missed.length) notes.push(`No class score for ${gpu.missed.join(' or ')}.`);
+  return {
+    id,
+    label,
+    cpu: cpu.score,
+    cpuLabel: cpu.label || fields.processor || 'Not published',
+    cpuUnscored: cpu.unscored,
+    gpu: gpu.score,
+    gpuLabel: gpu.label || fields.graphics || 'Not published',
+    gpuUnscored: gpu.unscored,
+    vram: gigabytes(fields.graphics) ?? gigabytes(fields.other),
+    ram: gigabytes(fields.memory),
+    storage: gigabytes(String(fields.storage || '').replace(/(\d+(?:\.\d+)?)\s+ssd\s+gb/i, '$1 GB')),
+    os: windowsVersion(fields.os),
+    notes: notes.join(' '),
+  };
+}
+
+export function gogTitle(product, requirements, scores, retrieved) {
+  const rows = requirements?.windows || [];
+  const fieldsFor = (slot) => ({
+    os: rowText(rows, 'system', slot),
+    processor: rowText(rows, 'processor', slot),
+    graphics: rowText(rows, 'graphics', slot),
+    memory: rowText(rows, 'memory', slot),
+    storage: rowText(rows, 'storage', slot),
+    other: rowText(rows, 'other', slot),
+  });
+  const minimum = tierFromFields(fieldsFor('minimum'), 'minimum', 'Minimum', scores);
+  const recommendedFields = fieldsFor('recommended');
+  const recommended = tierFromFields(
+    recommendedFields.processor || recommendedFields.graphics || recommendedFields.memory ? recommendedFields : fieldsFor('minimum'),
+    'recommended',
+    'Recommended',
+    scores,
+  );
+  const published = rows.some((row) => row.minimum || row.recommended);
+  return {
+    id: `gog-${product.id}`,
+    name: product.title,
+    version: '',
+    edition: '',
+    category: 'game',
+    blurb: htmlText(product.description?.lead || product.description || '').slice(0, 220),
+    status: published ? 'checked' : 'unchecked',
+    source: {
+      url: product.storeLink || `https://www.gog.com/en/game/${product.slug || product.id}`,
+      retrieved,
+    },
+    aliases: [],
+    note: minimum.notes || recommended.notes || (published ? '' : 'The store page did not publish PC requirements for this item.'),
+    logo: product.coverHorizontal || product.logo || '',
+    tiers: [minimum, recommended],
+  };
+}
+
+function specification(items, names) {
+  const wanted = new Set(names);
+  const hit = (items || []).find((item) => wanted.has(String(item.Name || '').toLowerCase()));
+  return hit?.Description || '';
+}
+
+export function microsoftTitle(payload, scores, retrieved) {
+  const items = payload?.SystemRequirements?.Minimum?.Items || payload?.SystemRequirements?.Recommended?.Items || [];
+  const fields = {
+    os: specification(items, ['os', 'operating system']),
+    processor: specification(items, ['processor', 'cpu']),
+    graphics: specification(items, ['graphics', 'gpu', 'video card', 'graphics card']),
+    memory: specification(items, ['memory', 'ram']),
+    storage: specification(items, ['storage', 'hard disk space', 'disk space', 'hard drive']),
+    other: '',
+  };
+  const minimum = tierFromFields(fields, 'minimum', 'Minimum', scores);
+  const recommendedItems = payload?.SystemRequirements?.Recommended?.Items || [];
+  const recommendedFields = recommendedItems.length ? {
+    os: specification(recommendedItems, ['os', 'operating system']) || fields.os,
+    processor: specification(recommendedItems, ['processor', 'cpu']),
+    graphics: specification(recommendedItems, ['graphics', 'gpu', 'video card', 'graphics card']),
+    memory: specification(recommendedItems, ['memory', 'ram']),
+    storage: specification(recommendedItems, ['storage', 'hard disk space', 'disk space', 'hard drive']),
+    other: '',
+  } : fields;
+  const recommended = tierFromFields(
+    recommendedFields.processor || recommendedFields.graphics || recommendedFields.memory ? recommendedFields : fields,
+    'recommended',
+    'Recommended',
+    scores,
+  );
+  const published = Boolean(fields.os || fields.processor || fields.graphics || fields.memory || fields.storage);
+  const logo = (payload?.Images || []).find((image) => image.ImageType === 'logo')?.Url || '';
+  const game = /game/i.test(`${payload?.ProductType || ''} ${payload?.ProductFamilyName || ''}`);
+  return {
+    id: `ms-${payload?.ProductId || ''}`,
+    name: payload?.Title || 'Windows app',
+    version: '',
+    edition: '',
+    category: game ? 'game' : 'productivity',
+    blurb: htmlText(payload?.Description || '').slice(0, 220),
+    status: published ? 'checked' : 'unchecked',
+    source: {
+      url: `https://apps.microsoft.com/detail/${payload?.ProductId || ''}`,
+      retrieved,
+    },
+    aliases: [],
+    note: minimum.notes || recommended.notes || (published ? '' : 'The store page did not publish PC requirements for this item.'),
+    logo,
+    tiers: [minimum, recommended],
+  };
+}
+
+function extractAssignment(html, marker) {
+  const start = String(html || '').indexOf(marker);
+  if (start < 0) return null;
+  const text = html.slice(start + marker.length).trim();
+  if (!text.startsWith('{')) return null;
+  let depth = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === '{') depth += 1;
+    else if (text[i] === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          return JSON.parse(text.slice(0, i + 1));
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+async function textGet(url) {
+  const response = await fetch(url, {
+    headers: {
+      Accept: 'text/html,application/json',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+    },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) throw new Error('The store did not answer.');
+  return response.text();
+}
+
+function pageMeta(html, property) {
+  const source = String(html || '');
+  const match = source.match(new RegExp(`<meta[^>]+property="${property}"[^>]+content="([^"]*)"`, 'i'))
+    || source.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]+property="${property}"`, 'i'));
+  return match ? htmlText(match[1]) : '';
+}
+
+export function gogPageTitle(html, slug, scores, retrieved) {
+  const requirements = extractAssignment(html, 'cardProductSystemRequirements =');
+  return gogTitle({
+    id: slug,
+    title: pageMeta(html, 'og:title') || slug,
+    slug,
+    storeLink: `https://www.gog.com/en/game/${slug}`,
+    coverHorizontal: pageMeta(html, 'og:image'),
+    description: pageMeta(html, 'og:description'),
+  }, requirements, scores, retrieved);
+}
+
+async function steamSearch(query) {
+  const payload = await steamGet(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&l=english&cc=US`);
+  return (payload?.items || [])
+    .filter((item) => item?.platforms?.windows && item.id && item.name)
+    .slice(0, 12)
+    .map((item) => ({
+      id: `steam-${item.id}`,
+      ref: String(item.id),
+      appid: item.id,
+      name: item.name,
+      logo: item.tiny_image || '',
+      origin: 'steam',
+      kind: 'steam',
+      category: 'store',
+    }));
+}
+
+async function gogSearch(query) {
+  const payload = await steamGet(`https://catalog.gog.com/v1/catalog?limit=12&query=${encodeURIComponent(query)}&productType=in:game,pack&system=in:windows`);
+  return (payload?.products || [])
+    .filter((item) => (item.operatingSystems || []).includes('windows') && item.slug && item.title)
+    .slice(0, 12)
+    .map((item) => ({
+      id: `gog-${item.id}`,
+      ref: item.slug,
+      name: item.title,
+      logo: item.coverHorizontal || item.logo || '',
+      origin: 'gog',
+      kind: 'gog',
+      category: 'game',
+    }));
+}
+
+async function microsoftSearch(query) {
+  const payload = await steamGet(`https://apps.microsoft.com/api/products/search?gl=US&hl=en-us&query=${encodeURIComponent(query)}&mediaType=all`);
+  return (payload?.productsList || [])
+    .filter((item) => item?.productId && item.title)
+    .slice(0, 12)
+    .map((item) => ({
+      id: `ms-${item.productId}`,
+      ref: item.productId,
+      name: item.title,
+      logo: item.iconUrl || '',
+      origin: 'microsoft',
+      kind: 'microsoft',
+      category: /game/i.test(`${item.productFamilyName || ''} ${item.typeTag || ''}`) ? 'game' : 'productivity',
+    }));
+}
+
+async function quietly(load) {
+  try {
+    return await load();
+  } catch {
+    return [];
+  }
 }
 
 export async function libraryResponse(url, { catalog = [], scores, now = new Date() } = {}) {
   const retrieved = now.toISOString().slice(0, 10);
   const appid = String(url.searchParams.get('appid') || '');
+  const gog = String(url.searchParams.get('gog') || '');
+  const ms = String(url.searchParams.get('ms') || '');
   const query = String(url.searchParams.get('q') || '').trim().slice(0, 80);
   try {
     if (/^\d{1,10}$/.test(appid)) {
       const payload = await remember(`app:${appid}`, () => steamGet(`https://store.steampowered.com/api/appdetails?appids=${appid}&l=english`));
       const entry = payload?.[appid];
       if (!entry?.success || !entry.data) {
-        return { status: 404, body: { ok: false, error: 'Steam has no PC page for that id.' } };
+        return { status: 404, body: { ok: false, error: 'That store page is not available.' } };
       }
       return { status: 200, body: { ok: true, title: steamTitle(appid, entry.data, scores, retrieved) } };
+    }
+    if (/^[a-z0-9_-]{2,80}$/i.test(gog)) {
+      const html = await remember(`gog:${gog}`, () => textGet(`https://www.gog.com/en/game/${gog}`));
+      const title = gogPageTitle(html, gog, scores, retrieved);
+      if (!title.name) return { status: 404, body: { ok: false, error: 'That store page is not available.' } };
+      return { status: 200, body: { ok: true, title } };
+    }
+    if (/^[a-z0-9]{8,24}$/i.test(ms)) {
+      const payload = await remember(`ms:${ms}`, () => steamGet(`https://storeedgefd.dsx.mp.microsoft.com/v9.0/products/${ms}?market=US&locale=en-us&deviceFamily=Windows.Desktop`));
+      const product = payload?.Payload;
+      if (!product?.Title) return { status: 404, body: { ok: false, error: 'That store page is not available.' } };
+      return { status: 200, body: { ok: true, title: microsoftTitle(product, scores, retrieved) } };
     }
     if (query.length < 2) {
       return { status: 200, body: { ok: true, results: [] } };
     }
-    const local = catalogueHits(catalog, query);
-    const payload = await remember(`q:${query.toLowerCase()}`, () => steamGet(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&l=english&cc=US`));
-    const steam = (payload?.items || [])
-      .filter((item) => item?.platforms?.windows && item.id)
-      .slice(0, local.length ? 4 : 8)
-      .map((item) => ({
-        id: `steam-${item.id}`,
-        appid: item.id,
-        name: item.name,
-        logo: item.tiny_image || '',
-        origin: 'steam',
-        category: 'game',
-      }));
-    return { status: 200, body: { ok: true, results: [...local, ...steam] } };
+    const key = query.toLowerCase();
+    const [steam, gogHits, microsoft] = await Promise.all([
+      quietly(() => remember(`steam:${key}`, () => steamSearch(query))),
+      quietly(() => remember(`gog:${key}`, () => gogSearch(query))),
+      quietly(() => remember(`ms:${key}`, () => microsoftSearch(query))),
+    ]);
+    return {
+      status: 200,
+      body: { ok: true, results: mergeLibraryHits(query, [catalogueHits(catalog, query), steam, gogHits, microsoft]) },
+    };
   } catch {
-    return { status: 502, body: { ok: false, error: 'The game library did not answer.' } };
+    return { status: 502, body: { ok: false, error: 'The library did not answer.' } };
   }
 }

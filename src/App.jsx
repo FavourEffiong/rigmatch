@@ -5,20 +5,31 @@ import scores from '../data/scores.json';
 import { interpretBrowser, interpretLocal } from '../shared/hardware.mjs';
 import { STATUS_LABEL, evaluate } from '../shared/compat.mjs';
 import Dashboard from './Dashboard.jsx';
-import { itemLogo } from '../shared/library.mjs';
+import { foldName, itemLogo, matchRank } from '../shared/library.mjs';
 import { Home, HowPage, Missing, SiteFooter, SiteNav, WebsitesPage, WindowsPage, href, useRoute } from './site.jsx';
 
 const PROFILE_KEY = 'rigmatch-profile';
 const inApp = import.meta.env.VITE_SURFACE === 'app';
 const VERSION_URL = 'https://favoureffiong.github.io/rigmatch/app-version.json';
 
+function storeId(item) {
+  return /^(steam|gog|ms)-/.test(String(item?.id || ''));
+}
+
+function hitKind(hit) {
+  if (hit?.kind) return hit.kind;
+  if (hit?.origin === 'steam') return 'steam';
+  if (hit?.origin === 'catalogue') return 'catalogue';
+  return '';
+}
+
 function localLogo(item) {
-  if (!item?.id || String(item.id).startsWith('steam-')) return '';
+  if (!item?.id || storeId(item)) return '';
   return `${import.meta.env.BASE_URL}logos/${item.id}.png`;
 }
 
 function Mark({ item, className = 'mark-logo' }) {
-  const src = (String(item?.id || '').startsWith('steam-') && item.logo) || localLogo(item) || itemLogo(item);
+  const src = (storeId(item) && item.logo) || localLogo(item) || itemLogo(item);
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return <span className={`logo-fallback mark-fallback ${className}`}>{String(item?.name || 'A').slice(0, 1)}</span>;
@@ -222,7 +233,7 @@ export default function App() {
   const [libraryNote, setLibraryNote] = useState('');
   const [libraryPick, setLibraryPick] = useState(null);
   const [filter, setFilter] = useState('all');
-  const [selectedId, setSelectedId] = useState('vscode');
+  const [selectedId, setSelectedId] = useState(catalog[0]?.id || '');
   const [manual, setManual] = useState({
     cpu: 52,
     gpu: 20,
@@ -291,6 +302,21 @@ export default function App() {
   const selected = visible.find((item) => item.id === selectedId) || null;
   const active = libraryPick || selected;
   const activeResult = active ? evaluate(profile, active) : null;
+  const rows = useMemo(() => {
+    const q = query.trim();
+    const extras = q.length < 2 ? [] : libraryHits.filter((hit) => {
+      if (hitKind(hit) === 'catalogue') return false;
+      if (visible.some((item) => foldName(item.name) === foldName(hit.name))) return false;
+      if (filter === 'all') return true;
+      if (filter === 'game') return hit.category === 'game' || hit.category === 'store';
+      if (filter === 'os') return false;
+      return hit.category === 'productivity';
+    });
+    return [
+      ...visible.map((item) => ({ key: item.id, item, rank: q ? matchRank(item.name, q) : 5 })),
+      ...extras.map((hit) => ({ key: `${hitKind(hit)}-${hit.id}`, hit, rank: matchRank(hit.name, q) })),
+    ].sort((left, right) => left.rank - right.rank || Number(Boolean(right.item)) - Number(Boolean(left.item)));
+  }, [filter, libraryHits, query, visible]);
 
   useEffect(() => {
     const q = query.trim();
@@ -302,7 +328,7 @@ export default function App() {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        setLibraryNote('Searching Steam…');
+        setLibraryNote('Searching the library…');
         const response = await fetch(libraryUrl(`q=${encodeURIComponent(q)}`), { signal: controller.signal });
         const body = await response.json();
         if (!response.ok || !body.ok) throw new Error(body.error || 'The library did not answer.');
@@ -311,7 +337,7 @@ export default function App() {
       } catch (error) {
         if (error.name === 'AbortError') return;
         setLibraryHits([]);
-        setLibraryNote('The Steam library did not answer. The list below still works.');
+        setLibraryNote('The library did not answer. The list below still works.');
       }
     }, 350);
     return () => {
@@ -320,16 +346,24 @@ export default function App() {
     };
   }, [query]);
 
-  async function openSteam(hit) {
-    setLibraryNote('Reading the Steam page…');
+  async function openHit(hit) {
+    const kind = hitKind(hit);
+    if (kind === 'catalogue') {
+      setLibraryPick(null);
+      setSelectedId(hit.id);
+      return;
+    }
+    const ref = hit.ref || hit.appid;
+    const param = kind === 'gog' ? `gog=${encodeURIComponent(ref)}` : kind === 'microsoft' ? `ms=${encodeURIComponent(ref)}` : `appid=${encodeURIComponent(ref)}`;
+    setLibraryNote('Reading the store page…');
     try {
-      const response = await fetch(libraryUrl(`appid=${hit.appid}`));
+      const response = await fetch(libraryUrl(param));
       const body = await response.json();
-      if (!response.ok || !body.ok) throw new Error(body.error || 'Steam did not publish that page.');
+      if (!response.ok || !body.ok) throw new Error(body.error || 'That store page did not load.');
       setLibraryPick(body.title);
       setLibraryNote('');
     } catch (error) {
-      setLibraryNote(error.message || 'The Steam page did not load.');
+      setLibraryNote(error.message || 'That store page did not load.');
     }
   }
 
@@ -507,27 +541,8 @@ export default function App() {
               ))}
             </div>
           </div>
-          <p className="blurb">The list includes games, apps, and Windows itself. A search of two or more letters also asks Steam for Windows games and software, including the store logo.</p>
+          <p className="blurb">Games, apps, and Windows sit in one list. A search of two or more letters also checks public Windows stores and keeps each logo.</p>
           {libraryNote ? <p className="blurb">{libraryNote}</p> : null}
-          {libraryHits.length > 0 && (
-            <ul className="library">
-              {libraryHits.map((hit) => (
-                <li key={`${hit.origin}-${hit.id}`}>
-                  <button
-                    type="button"
-                    className={libraryPick?.id === hit.id || (!libraryPick && hit.origin === 'catalogue' && hit.id === selected?.id) ? 'card on' : 'card'}
-                    onClick={() => (hit.origin === 'steam' ? openSteam(hit) : (setLibraryPick(null), setSelectedId(hit.id)))}
-                  >
-                    <Mark item={hit} className={hit.origin === 'steam' ? 'logo-hero' : 'mark-logo'} />
-                    <span>
-                      <strong>{hit.name}</strong>
-                      <small>{hit.origin === 'steam' ? 'Steam game or app' : (FILTERS.find((item) => item[0] === hit.category)?.[1] || 'App')}</small>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
 
           {active && activeResult && (
             <article className={`detail is-${activeResult.status}`}>
@@ -535,11 +550,11 @@ export default function App() {
                 <div>
                   <p className="eyebrow">{FILTERS.find((item) => item[0] === active.category)?.[1] || active.category}</p>
                   <h2>{active.name}</h2>
-                  <Mark item={active} className={String(active.id).startsWith('steam-') ? 'logo-hero' : 'mark-logo detail-mark'} />
+                  <Mark item={active} className={/^(steam|gog)-/.test(String(active.id)) ? 'logo-hero' : 'mark-logo detail-mark'} />
                   <p className="blurb">{active.blurb}</p>
                   {active.status === 'checked' && active.source?.url ? (
                     <p className="cite">
-                      <a href={active.source.url} rel="noreferrer">{String(active.id).startsWith('steam-') ? 'Steam page' : 'Publisher page'}</a>
+                      <a href={active.source.url} rel="noreferrer">{storeId(active) ? 'Store page' : 'Publisher page'}</a>
                       {active.version ? ` · ${active.version}` : ''}
                       {active.source.retrieved ? ` · read ${active.source.retrieved}` : ''}
                     </p>
@@ -554,41 +569,49 @@ export default function App() {
             </article>
           )}
 
-          {(filter === 'all'
-            ? [
-              ['Apps', visible.filter((item) => item.category !== 'game' && item.category !== 'os')],
-              ['Operating systems', visible.filter((item) => item.category === 'os')],
-              ['Games', visible.filter((item) => item.category === 'game')],
-            ]
-            : [[null, visible]]
-          ).filter(([, items]) => items.length).map(([label, items]) => (
-            <section key={label || 'results'}>
-              {label ? <h3 className="group-label">{label}</h3> : null}
-              <ul className="catalog">
-                {items.map((item) => {
-                  const result = evaluate(profile, item);
-                  return (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        className={!libraryPick && item.id === selected?.id ? 'card on' : 'card'}
-                        onClick={() => { setLibraryPick(null); setSelectedId(item.id); }}
-                      >
-                        <Mark item={item} />
-                        <span>
-                          <strong>{item.name}</strong>
-                          <small>{item.blurb}</small>
-                          {item.status !== 'checked' && <small>Not cited</small>}
-                        </span>
-                        <em className={`status is-${result.status}`}>{STATUS_LABEL[result.status]}</em>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-          {visible.length === 0 && <p className="empty">Nothing in the list matches that search.</p>}
+          <ul className="catalog">
+            {rows.map((row) => {
+              if (row.item) {
+                const item = row.item;
+                const result = evaluate(profile, item);
+                return (
+                  <li key={row.key}>
+                    <button
+                      type="button"
+                      className={!libraryPick && item.id === selected?.id ? 'card on' : 'card'}
+                      onClick={() => { setLibraryPick(null); setSelectedId(item.id); }}
+                    >
+                      <Mark item={item} />
+                      <span>
+                        <strong>{item.name}</strong>
+                        <small>{item.blurb}</small>
+                        {item.status !== 'checked' && <small>Not cited</small>}
+                      </span>
+                      <em className={`status is-${result.status}`}>{STATUS_LABEL[result.status]}</em>
+                    </button>
+                  </li>
+                );
+              }
+              const hit = row.hit;
+              const label = hit.category === 'game' ? 'Game' : hit.category === 'productivity' ? 'App' : 'Game or app';
+              return (
+                <li key={row.key}>
+                  <button
+                    type="button"
+                    className={libraryPick?.id === hit.id ? 'card on' : 'card'}
+                    onClick={() => openHit(hit)}
+                  >
+                    <Mark item={hit} />
+                    <span>
+                      <strong>{hit.name}</strong>
+                      <small>{label}</small>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {rows.length === 0 && <p className="empty">Nothing in the library matches that search.</p>}
 
           <form
             className="custom"

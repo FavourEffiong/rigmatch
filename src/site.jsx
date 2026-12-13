@@ -114,7 +114,7 @@ export function Home({ visit, downloadUrl, profile }) {
         <a className="path" href={href('/check')} onClick={visit}>
           <p className="mark">1</p>
           <h2>Check</h2>
-          <p>Search games, apps, and Windows 10 or 11. Steam results add a logo and the store page for other Windows software.</p>
+          <p>Search games, apps, and Windows 10 or 11. Matches from public Windows stores join the same list, with their logos.</p>
         </a>
         <a className="path" href={href('/pc')} onClick={visit}>
           <p className="mark">2</p>

@@ -113,14 +113,14 @@ Each title under `data/catalog/` stores a version, a source URL and the date it 
 
 ## Game and app library
 
-`GET /api/library?q=elden` searches the hand-checked catalogue, including apps and Windows 10 and 11, and the Steam store. Each Steam hit includes the store capsule image. `GET /api/library?appid=1245620` reads that Steam page and returns minimum and recommended lines. Memory, storage, and Windows come from the page text. A processor or graphics chip gets a class score only when its name is already in `data/scores.json`. A named chip that is not in that ladder stays unscored and the verdict stays unfinished. The Check page calls this API. On the public site the browser uses `https://rigmatch-pearl.vercel.app/api/library`. Locally and in the Windows app it uses `/api/library` on the RigMatch server.
+`GET /api/library?q=elden` searches the hand-checked catalogue, including apps and Windows 10 and 11, then Windows games and apps from public store listings. Matching names are folded into one list, ordered by the search. Each hit includes the store logo. `GET /api/library?appid=1245620`, `?gog=slug`, and `?ms=productId` read that store page and return minimum and recommended lines. Memory, storage, and Windows come from the page text. A processor or graphics chip gets a class score only when its name is already in `data/scores.json`. A named chip that is not in that ladder stays unscored and the verdict stays unfinished. The Check page calls this API. On the public site the browser uses `https://rigmatch-pearl.vercel.app/api/library`. Locally and in the Windows app it uses `/api/library` on the RigMatch server.
 
 ## Project map
 
 ```
 api/scan.js            Vercel answer when a deep scan is requested on the hosted site
-api/library.js         Vercel search of the catalogue and Steam store pages
-shared/library.mjs     Turns a Steam requirement page into a title
+api/library.js         Vercel search of the catalogue and public Windows stores
+shared/library.mjs     Turns a store requirement page into a title
 data/catalog/          Games and apps, split by category, with cited tiers
 data/scores.json       CPU and GPU model names mapped to class scores
 server/scan.ps1        Windows hardware read (CPU, RAM, GPU, disks)
