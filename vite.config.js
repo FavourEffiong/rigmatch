@@ -14,6 +14,8 @@ function publishAppVersion() {
       const dist = path.resolve('dist');
       if (!fs.existsSync(dist)) return;
       fs.copyFileSync(path.resolve('shared/app-version.json'), path.join(dist, 'app-version.json'));
+      const index = path.join(dist, 'index.html');
+      if (fs.existsSync(index)) fs.copyFileSync(index, path.join(dist, '404.html'));
     },
   };
 }

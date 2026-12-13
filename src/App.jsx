@@ -5,6 +5,7 @@ import scores from '../data/scores.json';
 import { interpretBrowser, interpretLocal } from '../shared/hardware.mjs';
 import { STATUS_LABEL, evaluate } from '../shared/compat.mjs';
 import Dashboard from './Dashboard.jsx';
+import { Home, HowPage, Missing, SiteFooter, SiteNav, WebsitesPage, WindowsPage, href, useRoute } from './site.jsx';
 
 const PROFILE_KEY = 'rigmatch-profile';
 const inApp = import.meta.env.VITE_SURFACE === 'app';
@@ -181,17 +182,14 @@ function ResultBody({ result }) {
   );
 }
 
-function embedSnippet(look) {
-  const attrs = ['src="https://favoureffiong.github.io/rigmatch/embed.js"'];
-  if (look.mode === 'one') attrs.push('data-id="cyberpunk"');
-  if (look.mode === 'few') attrs.push('data-ids="cyberpunk,valorant"');
-  if (look.mode === 'auto') attrs.push('data-auto="article"');
-  if (look.mode === 'auto' && look.place === 'start') attrs.push('data-place="start"');
-  attrs.push(`data-theme="${look.theme}"`);
-  attrs.push(`data-tone="${look.tone}"`);
-  attrs.push(`data-detail="${look.detail}"`);
-  return `<script ${attrs.join(' ')}></script>`;
-}
+const PAGE_TITLES = {
+  '/': 'RigMatch — Will it run on this PC?',
+  '/check': 'Check a game or app — RigMatch',
+  '/pc': 'This PC — RigMatch',
+  '/windows': 'Windows app — RigMatch',
+  '/websites': 'For websites — RigMatch',
+  '/how': 'How RigMatch decides — RigMatch',
+};
 
 export default function App() {
   const [profile, setProfile] = useState(readSavedProfile);
@@ -208,7 +206,6 @@ export default function App() {
     free: 100,
     os: 11,
   });
-  const [look, setLook] = useState({ theme: 'dark', tone: 'lime', detail: 'full', place: 'end', mode: 'auto' });
   const [custom, setCustom] = useState({
     name: '',
     cpu: 52,
@@ -317,35 +314,44 @@ export default function App() {
     };
   }, []);
 
-  return (
-    <div className="page">
-      <header className="top">
-        <div>
-          <p className="mark">RigMatch</p>
-          <h1>Will it run on this PC?</h1>
-          <p className="lede">
-            RigMatch compares this PC with published requirements. On the website it can see a graphics name and a core count from the browser. It cannot read the exact processor, installed memory, or free disk. The Windows app reads those on the PC and does not send the hardware away. A Mac app is not part of this yet.
-          </p>
-        </div>
-        <div className="actions">
-          {inApp ? null : (
-            <a className="scan" href={appVersion.url}>Download for Windows</a>
-          )}
-          <button className="scan" type="button" onClick={rescan} disabled={scanning}>
-            {scanning ? 'Reading this PC…' : 'Scan again'}
-          </button>
-        </div>
-      </header>
+  const { path, visit } = useRoute();
+  const page = inApp ? (path === '/pc' ? '/pc' : '/check') : path;
+  useEffect(() => {
+    document.title = PAGE_TITLES[page] || 'RigMatch';
+  }, [page]);
+  const sourceLine = profile?.source === 'local'
+    ? 'These verdicts use the scan from this PC.'
+    : profile?.source === 'manual'
+      ? 'These verdicts use the specs you typed.'
+      : 'These verdicts use a browser estimate. The exact processor, memory, and disk are on This PC after a Windows scan.';
 
+  return (
+    <>
+    <SiteNav path={page} visit={visit} inApp={inApp} downloadUrl={appVersion.url} />
+    <div className="page">
       {update ? (
         <p className="banner">
           RigMatch {update.version} is ready. <a href={update.url}>Download the installer</a> and run it. That replaces this copy. RigMatch does not update itself in the background.
         </p>
       ) : null}
-      {!inApp ? (
-        <p className="footnote">The Windows download installs for this user. Uninstall it from Settings, Apps. When a newer version is published, the installed app shows a download link. You run that installer yourself.</p>
-      ) : null}
+      {page === '/' && <Home visit={visit} downloadUrl={appVersion.url} profile={profile} />}
+      {page === '/windows' && <WindowsPage downloadUrl={appVersion.url} />}
+      {page === '/websites' && <WebsitesPage />}
+      {page === '/how' && <HowPage visit={visit} />}
+      {!inApp && !['/', '/check', '/pc', '/windows', '/websites', '/how'].includes(page) && <Missing visit={visit} />}
 
+      {page === '/pc' && (
+      <>
+      <header className="hero">
+        <p className="mark">This PC</p>
+        <h1>What RigMatch can see</h1>
+        <p className="lede">{sourceLine}</p>
+        <div className="actions hero-actions">
+          <button className="scan" type="button" onClick={rescan} disabled={scanning}>
+            {scanning ? 'Reading this PC…' : 'Scan again'}
+          </button>
+        </div>
+      </header>
       <Dashboard profile={profile} scanning={scanning} scanError={scanError} />
 
       <form
@@ -402,8 +408,16 @@ export default function App() {
         </div>
         <button className="scan" type="submit">Use these specs</button>
       </form>
+      </>
+      )}
 
+      {page === '/check' && (
       <main className="checker">
+          <header className="hero">
+            <p className="mark">Check</p>
+            <h1>Will it run?</h1>
+            <p className="lede">{sourceLine} <a href={href('/pc')} onClick={visit}>Open This PC</a></p>
+          </header>
           <div className="tools">
             <label className="search">
               <span>Software or game</span>
@@ -536,84 +550,13 @@ export default function App() {
             <ResultBody result={customResult} />
           </form>
 
-          {!inApp && (
-            <section className="embed-help" id="embed" aria-label="Put RigMatch on your website">
-              <p className="mark">For reviews and blogs</p>
-              <h2>Put RigMatch on your website</h2>
-              <p className="lede">
-                Download the WordPress plugin and upload it once. Cards turn on for posts by themselves. The same settings change how a card looks, whether WordPress adds it or you paste it into one post.
-              </p>
-              <p className="actions embed-actions">
-                <a className="scan" href={`${import.meta.env.BASE_URL}rigmatch-wordpress.zip`}>Download the WordPress plugin</a>
-              </p>
-              <ol className="install-steps">
-                <li>In WordPress open Plugins, Add New, Upload Plugin, and choose that zip.</li>
-                <li>Activate it. Every post gets a card. A title that names a catalogue game shows that game. Other posts show search.</li>
-                <li>Open Settings, RigMatch to change the colour, the compact or full card, and whether automatic cards sit at the start or the end. Cards you place with the block or the shortcode use that same look.</li>
-              </ol>
-              <div className="look">
-                <label>
-                  Where it goes
-                  <select value={look.mode} onChange={(event) => setLook({ ...look, mode: event.target.value })}>
-                    <option value="auto">Every post, from one footer script</option>
-                    <option value="one">One title in a post</option>
-                    <option value="few">A few titles in a post</option>
-                    <option value="search">Search in a post</option>
-                  </select>
-                </label>
-                {look.mode === 'auto' && (
-                  <label>
-                    Position
-                    <select value={look.place} onChange={(event) => setLook({ ...look, place: event.target.value })}>
-                      <option value="end">End of the article</option>
-                      <option value="start">Start of the article</option>
-                    </select>
-                  </label>
-                )}
-                <label>
-                  Card
-                  <select value={look.detail} onChange={(event) => setLook({ ...look, detail: event.target.value })}>
-                    <option value="full">Full, with the requirement lines</option>
-                    <option value="compact">Compact, status and summary</option>
-                  </select>
-                </label>
-                <label>
-                  Background
-                  <select value={look.theme} onChange={(event) => setLook({ ...look, theme: event.target.value })}>
-                    <option value="dark">Dark</option>
-                    <option value="light">Light</option>
-                  </select>
-                </label>
-                <label>
-                  Accent
-                  <select value={look.tone} onChange={(event) => setLook({ ...look, tone: event.target.value })}>
-                    <option value="lime">Lime</option>
-                    <option value="blue">Blue</option>
-                    <option value="amber">Amber</option>
-                    <option value="rose">Rose</option>
-                  </select>
-                </label>
-              </div>
-              <iframe
-                className="preview-frame"
-                title="RigMatch card preview"
-                style={{ height: look.detail === 'compact' ? 280 : 460 }}
-                src={`${import.meta.env.BASE_URL}embed.html?id=cyberpunk&theme=${look.theme}&tone=${look.tone}&detail=${look.detail}`}
-              />
-              <label className="snippet">
-                Script for this look
-                <textarea readOnly rows={3} value={embedSnippet(look)} />
-              </label>
-              <p className="lede">
-                Paste that script into a post, or once in the site footer when every post is selected. Catalogue ids include valorant, premiere, obs, vscode, kicad, and libreoffice. At most 8 ids. The card says when a title has not been checked against a publisher page.
-              </p>
-            </section>
-          )}
-
           <p className="footnote">
             Verdicts follow the minimum and recommended tiers stored for each title. A title marked "Not cited" has not been checked against a publisher page. Low settings can still open some games that land below the line, and ray tracing sits above most recommended GPUs.
           </p>
       </main>
+      )}
     </div>
+    {!inApp && <SiteFooter visit={visit} />}
+    </>
   );
 }
