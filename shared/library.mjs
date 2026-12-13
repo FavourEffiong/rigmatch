@@ -1,5 +1,40 @@
 import { lookup, lookupCpu } from './hardware.mjs';
 
+const ICON_HOST = {
+  league: 'www.leagueoflegends.com',
+  minecraft: 'www.minecraft.net',
+  roblox: 'www.roblox.com',
+  cs2: 'www.counter-strike.net',
+  fortnite: 'www.fortnite.com',
+  gta5: 'www.rockstargames.com',
+  rdr2: 'www.rockstargames.com',
+  'elden-ring': 'en.bandainamcoent.eu',
+  bg3: 'baldursgate3.game',
+  cyberpunk: 'www.cyberpunk.net',
+  hogwarts: 'www.hogwartslegacy.com',
+  blender: 'www.blender.org',
+  photoshop: 'www.adobe.com',
+  premiere: 'www.adobe.com',
+  resolve: 'www.blackmagicdesign.com',
+  'fl-studio': 'www.image-line.com',
+  unreal: 'www.unrealengine.com',
+};
+
+export function publisherLogo(url) {
+  try {
+    const host = new URL(url || '').hostname.replace(/^www\./, '');
+    if (!host) return '';
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
+  } catch {
+    return '';
+  }
+}
+
+export function itemLogo(item) {
+  if (item?.logo) return item.logo;
+  return publisherLogo(item?.source?.url) || publisherLogo(ICON_HOST[item?.id] ? `https://${ICON_HOST[item.id]}/` : '');
+}
+
 const LABELS = ['OS', 'Processor', 'Memory', 'Graphics', 'DirectX', 'Network', 'Storage', 'Sound Card', 'Additional Notes', 'VR Support'];
 const cache = new Map();
 
@@ -157,7 +192,7 @@ function catalogueHits(catalog, query) {
       id: item.id,
       appid: null,
       name: item.name,
-      logo: item.logo || '',
+      logo: itemLogo(item),
       origin: 'catalogue',
       category: item.category,
     }));
@@ -183,7 +218,7 @@ export async function libraryResponse(url, { catalog = [], scores, now = new Dat
     const payload = await remember(`q:${query.toLowerCase()}`, () => steamGet(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&l=english&cc=US`));
     const steam = (payload?.items || [])
       .filter((item) => item?.platforms?.windows && item.id)
-      .slice(0, 8)
+      .slice(0, local.length ? 4 : 8)
       .map((item) => ({
         id: `steam-${item.id}`,
         appid: item.id,
